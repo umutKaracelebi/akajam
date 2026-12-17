@@ -53,7 +53,7 @@ tek commit olur. Ref güncellemesi "eski sha" kontrolüyle atomik yapılır; ayn
    | `GITHUB_TOKEN` | evet | 1. adımdaki fine-grained token |
    | `UPLOAD_SECRET` | evet | En az 32 karakter rastgele dize. Üretmek için: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
    | `JAM_ACCESS_CODE` | önerilir | Sınıfta duyurulan kısa kod. Doluysa form bu kodu ister. Spam'e karşı en etkili önlem. |
-   | `SUBMISSIONS_CLOSE_AT` | isteğe bağlı | Örn. `2026-12-18T23:59:59+03:00`. Bu saatten sonra yeni teslim alınmaz; önceden başlamış yüklemelere 30 dk ek süre tanınır. |
+   | `SUBMISSIONS_CLOSE_AT` | isteğe bağlı | Örn. `2026-12-19T13:00:00+03:00`. Bu saatten sonra yeni teslim alınmaz; önceden başlamış yüklemelere 30 dk ek süre tanınır. |
    | `GITHUB_REPO`, `GITHUB_BRANCH` | isteğe bağlı | Varsayılan `umutKaracelebi/akajam`, `main` |
    | `JAM_NAME`, `REPO_PUBLIC`, `MAX_TOTAL_MB`, `MAX_FILE_MB`, `MAX_FILES` | isteğe bağlı | bkz. `.env.example` |
 
