@@ -1,0 +1,149 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>FES Arena motor testleri</title><body><pre id="results">Testler çalışıyor…</pre><script src="characters.js"></script><script src="engine.js"></script><script>
+'use strict';
+window.runFesTests=function(){
+ const reports=[];
+ function game(id,enemy='furkan'){
+  const canvas=document.createElement('canvas');canvas.width=960;canvas.height=540;
+  const g=new ArenaGame(canvas,{p1:id,p2:enemy,mode:'local'});g._stopped=false;g.wins=[0,0];g.resetRound();g.phase='fight';
+  g.fighters[0].x=400;g.fighters[1].x=540;g.fighters[0].face=1;g.fighters[1].face=-1;g.fighters[0].energy=60;
+  return g;
+ }
+ function advance(g,seconds){for(let i=0;i<Math.ceil(seconds*60);i++)g.update(1/60);}
+ function check(name,fn){try{fn();reports.push({name,pass:true});}catch(error){reports.push({name,pass:false,error:error.message});}}
+ function assert(ok,detail){if(!ok)throw new Error(detail);}
+ function special(id){const g=game(id);g.attack(g.fighters[0],'special');return g;}
+ function damage(g,target=1){return g.fighters[target].maxHp-g.fighters[target].hp;}
+ function guard(behind=false){const g=game('furkan','eren');const b=g.fighters[1];b.held.block=true;b.face=behind?1:-1;return g.hit(g.fighters[0],b,20,10);}
+ for(const c of ROSTER)check('Özel yetenek: '+c.name,()=>{
+  const g=special(c.id),a=g.fighters[0],b=g.fighters[1];if(c.id==='murat')a.hp=60;if(c.id==='kamil'){a.x=400;b.x=600;}
+  advance(g,1.2);
+  if(c.id==='murat')assert(a.hp===85,'Tost 25 can yenilemeli: '+a.hp);
+  else if(c.id==='yagiz')assert(a.shield>0,'Kalkan etkinleşmedi');
+  else if(c.id==='eren')assert(a.x>b.x&&damage(g)>0,'Arkada belirip hasar vermeli');
+  else if(c.id==='utku')assert(Math.abs(b.x-a.x)>=80&&damage(g)>0,'Rakibe temas etmeden geçmemeli');
+  else if(c.id==='ahmet')assert(damage(g)>15,'Üçlü kombo eksik: '+damage(g));
+  else if(c.id==='furkan')assert(g.projectiles.length>0||damage(g)>0,'Kabak fırlatılmadı');
+  else assert(damage(g)>0,c.id+' hasar vermedi');
+ });
+ check('Yumruğun hazırlık aşaması hasar vermez',()=>{
+  const g=game('eren');g.fighters[0].x=430;g.attack(g.fighters[0],'punch');advance(g,.07);assert(damage(g)===0,'Hazırlıkta hasar var');advance(g,.16);assert(damage(g)>0,'Aktif vuruş hasarsız');
+ });
+ check('Utku her iki yönde de rakibin önünde durur',()=>{
+  for(const [x,enemyX,face] of [[450,700,1],[500,300,-1]]){
+   const g=game('utku');g.fighters[0].x=x;g.fighters[1].x=enemyX;g.fighters[0].face=face;g.attack(g.fighters[0],'special');advance(g,.8);
+   assert(Math.sign(g.fighters[0].x-enemyX)===-face,'Rakibin öbür tarafına geçti');assert(damage(g)>0,'Atılış ıskaladı');
+  }
+ });
+ check('Ahmet tam üç darbe indirir',()=>{
+  const g=game('ahmet');let hits=0;const hit=g.hit;g.hit=function(...args){hits++;return hit.apply(this,args);};g.attack(g.fighters[0],'special');advance(g,1.2);assert(hits===3,'Vuruş sayısı: '+hits);
+ });
+ check('Kamil’in özel tekmesi normal tekmeyi aşar',()=>{
+  const g=game('kamil');g.fighters[1].x=600;g.attack(g.fighters[0],'kick');advance(g,.5);assert(damage(g)===0,'Normal tekme uzaktan vurdu');
+  const s=game('kamil');s.fighters[1].x=600;s.attack(s.fighters[0],'special');advance(s,.6);assert(damage(s)>0,'Uzun tekme menzilliye vuramadı');
+ });
+ check('Cepheden savunma hasarı azaltır',()=>{
+  const g=game('furkan','eren');g.fighters[1].held.block=true;assert(g.hit(g.fighters[0],g.fighters[1],20,10)==='blocked','Önden vuruş bloklanmadı');assert(damage(g)<6,'Blok hasarı yüksek: '+damage(g));
+ });
+ check('Arkadan gelen vuruş gardı aşar',()=>assert(guard(true)==='hit','Arka saldırı bloklandı'));
+ check('Shaco tam enerjide iki köşede de gardın arkasına geçer',()=>{
+  for(const face of [-1,1]){const g=game('eren'),[a,b]=g.fighters;b.x=face===1?65:895;b.face=face;b.held.block=true;a.energy=100;g.input(0,'special',true);assert(a.energy===40&&a.shadow===0,'Yanlış güç açıldı');advance(g,.4);assert((a.x-b.x)*face<0&&damage(g)>10,'Köşe gardı aşılamadı');}
+ });
+ check('Antrenmanda enerji sınırsız, özel beklemesi gerçek ve maç kesintisiz',()=>{
+  const g=game('eren');g.mode='training';g.resetRound();g.phase='fight';const [a,b]=g.fighters;
+  g.ai=()=>{throw Error('Antrenman rakibi saldırdı');};g.input(0,'special',true);assert(a.energy===100&&a.specialCooldown>0,'Antrenman özeli yanlış');advance(g,2);
+  g.input(0,'shadow',true);assert(a.shadow===5&&a.energy===100,'Coşku enerji harcadı');b.hp=1;g.hit(a,b,20,10);assert(b.hp===b.maxHp&&g.phase==='fight','Nakavt antrenmanı kesti');advance(g,61);assert(g.phase==='fight'&&g.wins.every(n=>n===0),'Süre antrenmanı kesti');
+ });
+ check('Coşku 100 enerjiyle açılır ve beş saniye sürer',()=>{
+  const g=game('eren');g.fighters[0].energy=100;g.input(0,'shadow',true);const a=g.fighters[0];assert(a.shadow===5&&a.energy===0,'Coşku açılmadı');assert(a.action==='idle','Aktivasyon saldırıya kilitledi');advance(g,5.1);assert(a.shadow===0,'Coşku süresi dolmadı');
+ });
+ check('Coşku vuruşu %35 güçlendirir',()=>{
+  const plain=game('eren'),powered=game('eren');powered.fighters[0].shadow=3;
+  plain.hit(plain.fighters[0],plain.fighters[1],20,10);powered.hit(powered.fighters[0],powered.fighters[1],20,10);
+  const base=damage(plain),boosted=damage(powered);
+  assert(Math.abs(boosted/base-1.35)<.001,'Hasar çarpanı: '+boosted/base);
+ });
+ check('Şükrü: zıplayan kaçar, gardını alan korunur',()=>{
+  const jump=special('sukru');jump.fighters[1].y=230;advance(jump,.5);assert(damage(jump)===0,'Yerdeki darbe zıplayanı vurdu');
+  const block=special('sukru');block.fighters[1].held.block=true;advance(block,.5);assert(damage(block)>0&&damage(block)<7,'Yer darbesi savunulamıyor: '+damage(block));
+ });
+ check('Balık savuşturulunca yavaşlatmaz',()=>{
+  const g=special('cevdet');g.fighters[1].held.block=true;advance(g,1);
+  assert(damage(g)>0&&damage(g)<5,'Balık bloku hasarla geçti');assert(g.fighters[1].slow===0,'Blokta yavaşlatma var');
+ });
+ check('Berke yalnızca gerçek isabette dondurur',()=>{
+  const g=special('berke');g.fighters[1].held.block=true;advance(g,.8);assert(g.fighters[1].frozen===0,'Savunmada dondurdu');
+ });
+ check('Yağız’ın kalkanı gelen hasarı yarıya indirir',()=>{
+  const shield=special('yagiz');advance(shield,.8);const before=shield.fighters[0].hp;shield.hit(shield.fighters[1],shield.fighters[0],20,10);
+  const normal=game('yagiz');normal.hit(normal.fighters[1],normal.fighters[0],20,10);const lost=damage(normal,0);
+  assert(Math.abs((before-shield.fighters[0].hp)*2-lost)<.001,'Kalkan hasar oranı yanlış');
+ });
+ check('Enerji zamanla dolar',()=>{
+  const g=game('eren');g.fighters[0].energy=40;advance(g,2);assert(Math.abs(g.fighters[0].energy-46)<.001,'İki saniyelik dolum yanlış');
+ });
+ check('İki raunt kazanma ve yeni raunt sıfırlaması',()=>{
+  const g=game('eren');g.fighters[1].hp=0;g.hit(g.fighters[0],g.fighters[1],1,1);assert(g.wins[0]===1,'Raunt kazanılmadı');advance(g,3.2);assert(g.round===2&&g.phase==='intro'&&g.fighters[1].hp===g.fighters[1].maxHp,'Yeni raunt sıfırlanmadı');
+  g.phase='fight';g.fighters[1].hp=0;g.hit(g.fighters[0],g.fighters[1],1,1);advance(g,3.2);assert(g.wins[0]===2&&g.phase==='ended','Maç bitmedi');
+ });
+ check('Karakter pozları kadraj dışına taşmaz',()=>{
+  for(const c of ROSTER)for(const pose of ['idle','walk','jump','punch','kick','block','special','hurt','windup','slam']){
+   const canvas=document.createElement('canvas');canvas.width=300;canvas.height=260;const ctx=canvas.getContext('2d');drawFighter(ctx,c,150,225,2,1,pose,240);
+   const data=ctx.getImageData(0,0,300,260).data;let count=0;for(let y=0;y<260;y++)for(let x=0;x<300;x++)if(data[(y*300+x)*4+3]>0){count++;assert(x>0&&x<299&&y>0&&y<259,c.id+' '+pose+' taştı: '+x+','+y);}
+   assert(count>150,c.id+' '+pose+' görünmedi');
+  }
+ });
+ check('Geri kaçış mesafe açar ve kısa süre korur',()=>{
+  const g=game('eren'),a=g.fighters[0],b=g.fighters[1];a.x=500;
+  g.input(0,'left',true);g.input(0,'left',false);g.update(1/60);g.input(0,'left',true);g.update(1/60);
+  assert(a.dashDir===-1&&a.dashTime>0,'Çift yön kaçış üretmedi');const x=a.x;assert(g.hit(b,a,20,10)===null,'Kaçış başında korunmadı');advance(g,.23);assert(a.x<x,'Geriye kaçamadı');assert(a.invulnerable===0,'Koruma süresi uzadı');assert(g.hit(b,a,20,10)==='hit','Koruma bitince de vuruş yok');
+ });
+ check('İleri kaçış saldırıya bağlanır',()=>{
+  const g=game('eren');g.input(0,'right',true);g.input(0,'right',false);g.update(1/60);g.input(0,'right',true);advance(g,.1);g.input(0,'kick',true);
+  assert(g.fighters[0].action==='kick'&&g.fighters[0].dashTime===0,'Hücum saldırıya bağlanamadı');advance(g,.3);assert(damage(g)>0,'Hücum vuruşu isabet etmedi');
+ });
+ check('Boşa giden tekme ekstra toparlanır',()=>{
+  const g=game('eren');g.fighters[1].x=700;g.attack(g.fighters[0],'kick');advance(g,.3);assert(g.fighters[0].whiff,'Iskalama kaydedilmedi');advance(g,.3);assert(g.fighters[0].action==='kick','Boşa vuruş cezası yok');advance(g,.22);assert(g.fighters[0].action==='idle','Toparlanma tamamlanmadı');
+ });
+ check('Saldırı hazırlığında kontra %25 fazla vurur',()=>{
+  const normal=game('eren'),counter=game('eren');counter.fighters[1].action='kick';counter.fighters[1].actionTime=.09;
+  normal.hit(normal.fighters[0],normal.fighters[1],20,10);counter.hit(counter.fighters[0],counter.fighters[1],20,10);
+  assert(Math.abs(damage(counter)/damage(normal)-1.25)<.001,'Kontra çarpanı: '+damage(counter)/damage(normal));assert(counter.fighters[1].hitstun>=.4,'Kontra sersemleme vermedi');
+ });
+ check('Tutuş gardı kırar ve açık bırakır',()=>{
+  const g=game('eren');g.fighters[1].x=490;g.fighters[1].held.block=true;
+  g.input(0,'block',true);g.input(0,'punch',true);advance(g,.25);
+  assert(g.fighters[0].action==='grab','Tutuş girmedi');assert(Math.abs(damage(g)-13)<.001,'Gard kırma hasarı yanlış: '+damage(g));assert(!g.fighters[1].held.block&&g.fighters[1].hitstun>0,'Gard ve karşılık penceresi bozulmadı');
+ });
+ check('Uzakta tutuş yapılamaz',()=>{
+  const g=game('eren');g.fighters[1].x=700;g.input(0,'block',true);g.input(0,'punch',true);advance(g,.3);
+  assert(g.fighters[0].action!=='grab'&&damage(g)===0,'Uzaktan tutuş gerçekleşti');g.input(0,'block',false);
+ });
+ check('Kısa saldırı tamponu aşırı erken vurmaz',()=>{
+  const g=game('eren');g.fighters[0].x=430;g.attack(g.fighters[0],'punch');advance(g,.35);g.input(0,'kick',true);
+  assert(g.fighters[0].bufferedAction==='kick','Tampon tutmadı');advance(g,.05);assert(g.fighters[0].action==='punch','Saldırıyı erken iptal etti');advance(g,.08);assert(g.fighters[0].action==='kick','Tampondaki saldırı uygulanmadı');
+ });
+ check('Tampon süresi dolan komutu yeniden kullanmaz',()=>{
+  const g=game('eren');g.attack(g.fighters[0],'punch');advance(g,.1);g.input(0,'kick',true);advance(g,.2);
+  assert(g.fighters[0].bufferTime===0&&g.fighters[0].action==='punch','Süresi geçen girdi hâlâ saklanıyor');
+ });
+ check('Yağız’ın kalkanı tutuş hasarını da yarılar',()=>{
+  const g=game('eren','yagiz');g.fighters[0].x=420;g.fighters[1].x=510;g.fighters[1].held.block=true;g.fighters[1].shield=4;
+  g.input(0,'block',true);g.input(0,'punch',true);advance(g,.25);assert(Math.abs(damage(g)-6.5)<.001,'Kalkan tutuşta etkisiz: '+damage(g));
+ });
+ check('Yapay zekâ saldırıdan geri kaçabilir',()=>{
+  const g=game('eren');g.difficulty='hard';g.rng=()=>.1;g.fighters[0].action='kick';g.fighters[0].actionTime=.05;const before=g.fighters[1].x;g.ai(1/60);
+  assert(g.fighters[1].dashDir===1&&g.fighters[1].dashTime>0,'Rakip geri kaçmadı');advance(g,.15);assert(g.fighters[1].x>before,'Geri kaçış gerçek harekete dönüşmedi');
+ });
+ check('Yapay zekâ iskalayı cezalandırır',()=>{
+  const g=game('eren');g.difficulty='hard';g.rng=()=>.1;g.fighters[0].action='kick';g.fighters[0].actionTime=.28;g.fighters[0].whiff=true;g.ai(1/60);
+  assert(g.fighters[1].action==='kick'||g.fighters[1].dashDir===-1,'Fırsata cevap vermedi');
+ });
+ check('Yapay zekâ mesafe ve kaçışları gerçek maçta kullanır',()=>{
+  const g=game('eren');g.mode='ai';g.difficulty='hard';g.fighters[0].hp=10000;let dashes=0,maxX=g.fighters[1].x,previousDash=0;
+  for(let i=0;i<720;i++){g.update(1/60);const f=g.fighters[1];if(f.dashTime>0&&previousDash===0)dashes++;previousDash=f.dashTime;maxX=Math.max(maxX,f.x);if(g.phase!=='fight')break;}
+  assert(dashes>0,'Rakip kaçış adımını hiç kullanmadı');assert(maxX>565,'Rakip mesafe için geri hareket etmedi');
+ });
+ const report={passed:reports.filter(r=>r.pass).length,failed:reports.filter(r=>!r.pass).length,reports};document.getElementById('results').textContent=JSON.stringify(report,null,2);document.body.dataset.failures=String(report.failed);return report;
+};
+window.addEventListener('load',()=>window.runFesTests());
+</script></body></html>
