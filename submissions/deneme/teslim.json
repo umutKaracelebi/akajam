@@ -1,0 +1,29 @@
+{
+  "jam": "Akajam 2026",
+  "slug": "deneme",
+  "oyunAdi": "deneme",
+  "takimAdi": "deneme",
+  "ekip": [
+    "deneme"
+  ],
+  "aciklama": "deneme deneme deneme",
+  "kontroller": "deneme",
+  "araclar": "deneme",
+  "oynanabilirSurum": null,
+  "githubRepo": null,
+  "githubCommit": null,
+  "ekNotlar": null,
+  "teslimYontemi": "klasor",
+  "onaylar": {
+    "jamSuresinceYapildi": true,
+    "repodaYayinOnayi": true
+  },
+  "dosyalar": {
+    "adet": 25,
+    "toplamBayt": 4778544,
+    "klasor": "proje/"
+  },
+  "atlananDosyalar": [],
+  "teslimZamani": "2026-12-17T18:51:17.954Z",
+  "isNo": "LUlp1AIa46ht4tW1BFgHKQ"
+}
