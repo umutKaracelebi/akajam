@@ -99,6 +99,10 @@ npm run dev              # http://localhost:8888 — Netlify'daki handler'ların
   push et.
 - `GITHUB_TOKEN=… npm run dev`: gerçek `GITHUB_REPO`'ya yazar, dikkatli kullan.
 
+CI (isteğe bağlı): `docs/ci-test.yml.ornek` dosyasını `.github/workflows/test.yml` olarak kopyala.
+Bu dosyayı `gh` ile push edebilmek için önce `gh auth refresh -s workflow` gerekir (ya da GitHub
+web arayüzünden ekle).
+
 Fontlar: `assets/fonts/` altındaki Noto Sans alt kümeleri (OFL) `npm run build:fonts` ile
 `lib/fonts.generated.mjs` içine gömülür. Ayrıntılar betiğin başındaki açıklamada.
 
