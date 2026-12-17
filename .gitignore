@@ -11,3 +11,6 @@ desktop.ini
 # Netlify CLI ve yerel araç ayarları
 .netlify/
 .claude/
+
+# Tasarım aracı kayıtları
+.hallmark/

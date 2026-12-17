@@ -12,121 +12,114 @@
     <meta property="og:type" content="website" />
     <meta property="og:image" content="assets/og.png" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts/pixelify-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <header class="hero">
-      <div class="wrap">
-        <h1 class="logo">
-          <img src="assets/akajam-logo.png" width="1400" height="638" alt="Akajam — Ayhan Kökmen Fen Lisesi game jam etkinliği" />
-        </h1>
-        <div class="hero-text">
-          <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span id="eyebrow">Akajam 2026</span> · oyun teslimi</p>
-          <h2 class="hero-title">Oyununu teslim et</h2>
-          <p class="tagline">
-            Takım formunu doldur, projeni <strong>GitHub linkiyle</strong> ya da <strong>klasör seçerek</strong> gönder.
-            Her şey Akajam reposunda <code>submissions/&lt;takım&gt;/</code> altında toplanır.
-          </p>
-          <div class="stats" id="stats" hidden>
-            <div class="stat" id="clock-stat">
-              <span class="stat-num" id="stat-clock">—</span>
-              <span class="stat-label" id="clock-label">son teslime</span>
-            </div>
-          </div>
+    <header class="top">
+      <a class="brand" href="/" aria-label="Akajam ana sayfa">
+        <img src="assets/akajam-wordmark.png" width="1000" height="428" alt="Akajam — Ayhan Kökmen Fen Lisesi game jam etkinliği" />
+      </a>
+      <div class="deadline" id="stats" hidden>
+        <div id="clock-stat">
+          <span class="deadline-label" id="clock-label">son teslime</span>
+          <span class="deadline-time" id="stat-clock">—</span>
         </div>
       </div>
     </header>
 
-    <main class="wrap">
-      <div id="setup-notice" class="banner banner-warn" role="alert" hidden>
-        <strong>Teslim sistemi henüz hazır değil.</strong>
-        <span id="setup-notice-text">Sunucuya ulaşılamadı. Sayfayı birazdan yenile; sorun sürerse organizatöre haber ver.</span>
+    <main class="page">
+      <div class="intro">
+        <h1>Oyununu teslim et</h1>
+        <p class="lede">
+          Formu doldur, projeni GitHub linkiyle ya da klasör seçerek gönder. Teslimin, Akajam’ın herkese açık
+          GitHub reposunda takımının klasörüne tek seferde yazılır.
+        </p>
       </div>
 
-      <section id="resume-panel" class="panel" hidden aria-live="polite"></section>
+      <p id="setup-notice" class="notice notice-warn" role="alert" hidden>
+        <strong>Teslim şu an kapalı.</strong>
+        <span id="setup-notice-text">Sunucuya ulaşılamadı. Sayfayı birazdan yenile; sorun sürerse organizatöre haber ver.</span>
+      </p>
 
-      <form id="form" class="form" novalidate>
-        <div class="banner banner-public" id="public-banner">
-          <strong>Herkese açık teslim.</strong>
-          <span id="public-banner-text">
-            Gönderdiğin kaynak kod, proje dosyaları ve otomatik oluşturulan <code>takim-formu.pdf</code> Akajam'ın GitHub reposunda
-            yayımlanır ve <strong>herkes tarafından görülebilir</strong>. Forma e-posta, telefon, adres gibi kişisel bilgi yazma.
-          </span>
-        </div>
+      <section id="resume-panel" class="notice" hidden aria-live="polite"></section>
 
-        <fieldset class="section">
-          <legend><span class="step">1</span> Takım ve oyun</legend>
+      <form id="form" class="bench" novalidate>
+        <fieldset class="group">
+          <legend>Takım ve oyun</legend>
 
-          <div class="grid-2">
+          <div class="pair">
             <label class="field">
-              <span class="label">Oyun adı <em class="req">zorunlu</em></span>
+              <span class="label">Oyun adı</span>
               <input name="gameTitle" maxlength="80" autocomplete="off" required placeholder="Kaçak Kedi" />
               <span class="error" data-error-for="gameTitle"></span>
             </label>
             <label class="field">
-              <span class="label">Takım adı <em class="req">zorunlu</em></span>
+              <span class="label">Takım adı</span>
               <input name="teamName" maxlength="60" autocomplete="off" required placeholder="Piksel Korsanları" />
-              <span class="hint">Repoda klasör adı olur: <code id="slug-preview">submissions/…</code></span>
+              <span class="hint">Klasör adı: <code id="slug-preview">submissions/takim/</code></span>
               <span class="error" data-error-for="teamName"></span>
             </label>
           </div>
 
           <label class="field">
-            <span class="label">Ekip üyeleri <em class="req">zorunlu</em></span>
+            <span class="label">Ekip üyeleri</span>
             <textarea name="members" rows="3" maxlength="900" required placeholder="Ada — kod&#10;Deniz — çizim&#10;Kerem — müzik"></textarea>
-            <span class="hint">Her satıra bir kişi: ad ve görev yeterli. E-posta/telefon yazma.</span>
+            <span class="hint">Her satıra bir kişi: ad ve görev. E-posta ya da telefon yazma, bu form herkese açık olur.</span>
             <span class="error" data-error-for="members"></span>
           </label>
 
           <label class="field">
-            <span class="label">Kısa oyun açıklaması <em class="req">zorunlu</em></span>
-            <textarea name="description" rows="3" maxlength="1200" required placeholder="Kayıp balıklara ulaşmaya çalışan bir kedi. Zemin kayıyor, üç bölüm var..."></textarea>
+            <span class="label">Kısa oyun açıklaması</span>
+            <textarea name="description" rows="3" maxlength="1200" required placeholder="Kayıp balıklara ulaşmaya çalışan bir kedi. Zemin kayıyor, üç bölüm var…"></textarea>
             <span class="error" data-error-for="description"></span>
           </label>
 
-          <div class="grid-2">
+          <div class="pair">
             <label class="field">
-              <span class="label">Kontroller / nasıl oynanır <em class="req">zorunlu</em></span>
-              <textarea name="controls" rows="3" maxlength="800" required placeholder="WASD: hareket, Boşluk: zıpla. Godot'ta main.tscn'i aç ve F5."></textarea>
+              <span class="label">Kontroller / nasıl oynanır</span>
+              <textarea name="controls" rows="3" maxlength="800" required placeholder="WASD: hareket, Boşluk: zıpla. Godot’ta main.tscn’i aç, F5."></textarea>
               <span class="error" data-error-for="controls"></span>
             </label>
             <label class="field">
-              <span class="label">Kullanılan araçlar ve oyun motoru <em class="req">zorunlu</em></span>
+              <span class="label">Araçlar ve oyun motoru</span>
               <textarea name="tools" rows="3" maxlength="300" required placeholder="Godot 4.3, Aseprite, Bosca Ceoil"></textarea>
               <span class="error" data-error-for="tools"></span>
             </label>
           </div>
 
           <label class="field">
-            <span class="label">Oynanabilir sürüm veya itch.io linki <em class="opt">isteğe bağlı</em></span>
+            <span class="label">Oynanabilir sürüm veya itch.io linki <span class="optional">isteğe bağlı</span></span>
             <input name="playUrl" type="url" inputmode="url" maxlength="300" autocomplete="off" placeholder="https://kullanici.itch.io/oyun" />
             <span class="error" data-error-for="playUrl"></span>
           </label>
 
           <label class="field">
-            <span class="label">Ek notlar <em class="opt">isteğe bağlı</em></span>
-            <textarea name="notes" rows="2" maxlength="1500" placeholder="Bilinen hata, kurulum adımı, sadece Windows'ta test edildi..."></textarea>
+            <span class="label">Ek notlar <span class="optional">isteğe bağlı</span></span>
+            <textarea name="notes" rows="2" maxlength="1500" placeholder="Bilinen hata, kurulum adımı, sadece Windows’ta test edildi…"></textarea>
             <span class="error" data-error-for="notes"></span>
           </label>
         </fieldset>
 
-        <fieldset class="section">
-          <legend><span class="step">2</span> Proje dosyaları</legend>
+        <fieldset class="group">
+          <legend>Proje dosyaları</legend>
 
           <div class="method" role="radiogroup" aria-label="Teslim yöntemi">
             <label class="method-option">
               <input type="radio" name="method" value="github" />
-              <span class="method-card">
+              <span class="method-body">
                 <span class="method-title">GitHub reposu var</span>
-                <span class="method-text">Herkese açık repo linkini gir; dosyaları biz kopyalarız.</span>
+                <span class="method-text">Herkese açık repo linkini gir, dosyaları biz kopyalarız.</span>
               </span>
             </label>
             <label class="method-option">
               <input type="radio" name="method" value="folder" />
-              <span class="method-card">
-                <span class="method-title">GitHub yok → Klasör seç</span>
-                <span class="method-text">Proje klasörünü seç; alt klasörler korunarak yüklenir.</span>
+              <span class="method-body">
+                <span class="method-title">Klasör seçeceğim</span>
+                <span class="method-text">GitHub hesabın yoksa. Alt klasörler olduğu gibi korunur.</span>
               </span>
             </label>
           </div>
@@ -134,37 +127,37 @@
 
           <div id="github-panel" class="method-panel" hidden>
             <label class="field">
-              <span class="label">GitHub repo linki <em class="req">zorunlu</em></span>
+              <span class="label">GitHub repo linki</span>
               <input name="repoUrl" type="url" inputmode="url" maxlength="300" autocomplete="off" placeholder="https://github.com/kullanici/oyun" />
-              <span class="hint">Repo <strong>public</strong> olmalı. Gizli repoya erişemeyiz; o durumda “Klasör seç” yöntemini kullan.</span>
+              <span class="hint">Repo public olmalı. Gizli repoya erişemeyiz; o durumda klasör seçmeyi kullan.</span>
               <span class="error" data-error-for="repoUrl"></span>
             </label>
           </div>
 
           <div id="folder-panel" class="method-panel" hidden>
             <div class="picker">
-              <button type="button" class="btn btn-primary" id="pick-folder">Klasör seç</button>
+              <button type="button" class="btn btn-secondary" id="pick-folder">Klasör seç</button>
               <input type="file" id="folder-input" webkitdirectory directory multiple hidden />
-              <p class="hint" id="picker-hint">
-                Oyun projesinin ana klasörünü seç (ör. Godot'ta <code>project.godot</code>, Unity'de <code>Assets</code> klasörünün olduğu yer).
-                <code>.git</code>, <code>node_modules</code>, <code>.godot</code>, Unity <code>Library/Temp</code> gibi önbellekler otomatik atlanır.
-                Ebat sınırı yok; yalnızca GitHub 100 MB'tan büyük tek dosyaları kabul etmiyor.
+              <p class="hint">
+                Projenin ana klasörünü seç: Godot’ta <code>project.godot</code>, Unity’de <code>Assets</code> klasörünün durduğu yer.
+                <code>.git</code>, <code>node_modules</code>, <code>.godot</code> ve Unity’nin <code>Library</code>/<code>Temp</code> önbellekleri atlanır.
+                Boyut sınırı yok; GitHub yalnızca 100 MB’tan büyük tek dosyayı kabul etmiyor.
               </p>
             </div>
             <p class="error" id="folder-unsupported" hidden>
-              Bu tarayıcı klasör seçmeyi desteklemiyor (çoğu iPhone/iPad). Bilgisayardan yükle ya da GitHub yöntemini kullan.
+              Bu tarayıcı klasör seçmeyi desteklemiyor (çoğu iPhone ve iPad). Bilgisayardan yükle ya da GitHub yolunu kullan.
             </p>
             <div id="folder-summary" class="summary" hidden>
-              <div class="summary-row">
+              <p class="summary-row">
                 <span><strong id="sum-count">0</strong> dosya</span>
-                <span><strong id="sum-size">0 B</strong> toplam</span>
+                <span><strong id="sum-size">0 B</strong></span>
                 <span id="sum-skipped-wrap"><strong id="sum-skipped">0</strong> atlandı</span>
-              </div>
-              <p class="summary-limits" id="sum-limits"></p>
+              </p>
+              <p class="summary-note" id="sum-limits"></p>
               <p class="summary-warn" id="sum-warning" hidden></p>
               <ul class="problems" id="folder-problems"></ul>
               <details class="filelist">
-                <summary>Dosya listesini göster</summary>
+                <summary>Dosya listesi</summary>
                 <ul id="file-list"></ul>
               </details>
               <details class="filelist" id="skipped-details" hidden>
@@ -176,23 +169,29 @@
           </div>
         </fieldset>
 
-        <fieldset class="section">
-          <legend><span class="step">3</span> Onay ve gönder</legend>
+        <aside class="manifest" aria-label="Repoya gidecekler">
+          <div class="manifest-card">
+            <h2 class="manifest-title">Repoya gidecek</h2>
+            <div class="tree" id="tree" aria-live="polite"></div>
+            <p class="manifest-repo" id="visibility-line">
+              <span class="mono">umutKaracelebi/akajam</span> herkese açık bir repo: kod, PDF ve ekip isimleri herkes tarafından görülebilir.
+            </p>
+            <ul class="checklist" id="checklist">
+              <li data-check="fields"><span class="box" aria-hidden="true"></span><span>Takım ve oyun bilgileri</span><span class="count" id="check-fields-count">0/6</span></li>
+              <li data-check="files"><span class="box" aria-hidden="true"></span><span>Proje dosyaları</span></li>
+              <li data-check="consents"><span class="box" aria-hidden="true"></span><span>İki onay</span></li>
+            </ul>
+          </div>
+        </aside>
+
+        <fieldset class="group group-last">
+          <legend>Onayla ve gönder</legend>
 
           <label class="field" id="access-code-field" hidden>
-            <span class="label">Jam erişim kodu <em class="req">zorunlu</em></span>
+            <span class="label">Jam erişim kodu</span>
             <input name="accessCode" autocomplete="off" maxlength="80" placeholder="Organizatörün duyurduğu kod" />
             <span class="error" data-error-for="accessCode"></span>
           </label>
-
-          <div class="disclosure">
-            <p><strong>Göndermeden önce bil:</strong></p>
-            <ul>
-              <li>Proje dosyaların <code id="dest-preview">submissions/&lt;takım&gt;/proje/</code> klasörüne kopyalanır.</li>
-              <li>Form bilgilerinden <code>takim-formu.pdf</code> oluşturulur ve aynı klasöre konur.</li>
-              <li id="visibility-line">Akajam reposu <strong>herkese açık</strong>: kod, PDF ve ekip isimleri herkes tarafından görülebilir.</li>
-            </ul>
-          </div>
 
           <label class="check">
             <input type="checkbox" name="madeDuringJam" />
@@ -202,8 +201,8 @@
           <label class="check">
             <input type="checkbox" name="publishConsent" />
             <span>
-              Kodumuzun, proje dosyalarımızın ve bu takım formunun (PDF dahil) Akajam GitHub reposunda yer almasını ve
-              <strong>herkese açık olabileceğini</strong> kabul ediyoruz.
+              Kodumuzun, proje dosyalarımızın ve bu takım formunun (<code id="dest-preview">takim-formu.pdf</code> dahil) Akajam GitHub
+              reposunda yer almasını ve herkese açık olabileceğini kabul ediyoruz.
             </span>
           </label>
           <span class="error" data-error-for="publishConsent"></span>
@@ -213,16 +212,16 @@
           </div>
 
           <div class="submit-row">
-            <button type="submit" class="btn btn-primary btn-big" id="submit-btn">Teslim et</button>
-            <p class="hint" id="submit-hint">Gönderim tamamlanana kadar sayfayı kapatma.</p>
+            <button type="submit" class="btn btn-primary" id="submit-btn">Teslim et</button>
+            <p class="hint">Gönderim bitene kadar sayfayı kapatma.</p>
           </div>
           <p class="error form-error" id="form-error" role="alert"></p>
         </fieldset>
       </form>
 
-      <section id="progress" class="panel" hidden aria-live="polite">
-        <h2 id="progress-title">Teslim gönderiliyor…</h2>
-        <ol class="steps" id="progress-steps">
+      <section id="progress" class="run" hidden aria-live="polite">
+        <h2 id="progress-title">Gönderiliyor</h2>
+        <ol class="run-steps" id="progress-steps">
           <li data-step="pack">Dosyalar paketleniyor</li>
           <li data-step="upload">Yükleniyor</li>
           <li data-step="commit">Akajam reposuna yazılıyor</li>
@@ -231,30 +230,30 @@
         <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar">
           <span id="bar-fill"></span>
         </div>
-        <p class="progress-text" id="progress-text"></p>
-        <div id="progress-error" class="banner banner-error" role="alert" hidden>
+        <p class="run-text" id="progress-text"></p>
+        <div id="progress-error" class="notice notice-error" role="alert" hidden>
           <strong>Teslim tamamlanmadı.</strong>
           <span id="progress-error-text"></span>
-          <div class="error-actions">
+          <div class="actions">
             <button type="button" class="btn btn-primary" id="retry-btn">Tekrar dene</button>
-            <button type="button" class="btn btn-ghost" id="edit-btn">Forma dön</button>
-            <button type="button" class="btn btn-ghost" id="switch-folder-btn" hidden>Klasör yöntemine geç</button>
+            <button type="button" class="btn btn-secondary" id="edit-btn">Forma dön</button>
+            <button type="button" class="btn btn-secondary" id="switch-folder-btn" hidden>Klasör seçmeye geç</button>
           </div>
         </div>
         <div id="success" class="success" hidden>
-          <p class="success-title">✓ Teslimin Akajam reposuna kaydedildi.</p>
           <p id="success-text"></p>
           <div class="actions">
-            <a class="btn btn-primary" id="success-folder" target="_blank" rel="noopener noreferrer" href="#">Repoda klasörü aç</a>
-            <a class="btn btn-ghost" id="success-commit" target="_blank" rel="noopener noreferrer" href="#">Commit'i gör</a>
+            <a class="btn btn-primary" id="success-folder" target="_blank" rel="noopener noreferrer" href="#">Klasörü GitHub’da aç</a>
+            <a class="btn btn-secondary" id="success-commit" target="_blank" rel="noopener noreferrer" href="#">Commit’i gör</a>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="wrap foot">
-      <p><span id="foot-name">akajam</span> · <a id="foot-repo" href="https://github.com/umutKaracelebi/akajam">Akajam reposu</a> · <a href="https://github.com/umutKaracelebi/akajam/blob/main/teslim-rehberi.md">Teslim rehberi</a></p>
-      <p class="foot-note">GitHub erişim anahtarı yalnızca sunucuda tutulur; tarayıcıya hiçbir zaman gönderilmez.</p>
+    <footer class="foot">
+      <span id="foot-name">Akajam 2026</span>
+      <a id="foot-repo" href="https://github.com/umutKaracelebi/akajam">Teslimler GitHub’da</a>
+      <a href="https://github.com/umutKaracelebi/akajam/blob/main/teslim-rehberi.md">Teslim rehberi</a>
     </footer>
   </body>
 </html>

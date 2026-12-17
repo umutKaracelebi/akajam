@@ -128,7 +128,7 @@ function showErrors(errors) {
 function updateSlugPreview() {
   const slug = slugify(form.elements.teamName.value);
   $("slug-preview").textContent = `submissions/${slug}/`;
-  $("dest-preview").textContent = `submissions/${slug}/proje/`;
+  renderManifest();
 }
 
 function setMethod(method) {
@@ -136,6 +136,59 @@ function setMethod(method) {
   for (const radio of form.elements.method) radio.checked = radio.value === method;
   $("github-panel").hidden = method !== "github";
   $("folder-panel").hidden = method !== "folder";
+  renderManifest();
+}
+
+/* ---------------- canlı önizleme: repoya gidecek ---------------- */
+
+const REQUIRED_KEYS = FIELDS.filter((f) => f.required).map((f) => f.key);
+
+function treeLine(prefix, name, { muted = false, meta = "" } = {}) {
+  const line = document.createElement("div");
+  line.className = "tree-line";
+  const label = document.createElement("span");
+  label.className = muted ? "tree-name tree-muted" : "tree-name";
+  label.textContent = `${prefix}${name}`;
+  line.append(label);
+  if (meta) {
+    const info = document.createElement("span");
+    info.className = "tree-meta";
+    info.textContent = meta;
+    line.append(info);
+  }
+  return line;
+}
+
+function projectState() {
+  if (state.method === "github") {
+    const value = form.elements.repoUrl.value.trim();
+    const match = /github\.com\/([^/\s]+\/[^/\s#?]+)/i.exec(value);
+    return match ? { ok: true, meta: match[1].replace(/\.git$/i, "") } : { ok: false, meta: "repo linki bekleniyor" };
+  }
+  if (state.method === "folder") {
+    const folder = state.folder;
+    if (!folder) return { ok: false, meta: "klasör seçilmedi" };
+    const meta = `${new Intl.NumberFormat("tr-TR").format(folder.files.length)} dosya · ${formatBytes(folder.totalBytes)}`;
+    return { ok: folder.problems.length === 0 && folder.files.length > 0, meta };
+  }
+  return { ok: false, meta: "yöntem seçilmedi" };
+}
+
+function renderManifest() {
+  const slug = slugify(form.elements.teamName.value);
+  const project = projectState();
+  $("tree").replaceChildren(
+    treeLine("", "submissions/"),
+    treeLine("└ ", `${slug}/`),
+    treeLine("  ├ ", "takim-formu.pdf"),
+    treeLine("  ├ ", "teslim.json"),
+    treeLine("  └ ", "proje/", { muted: !project.ok, meta: project.meta }),
+  );
+  const filled = REQUIRED_KEYS.filter((key) => (form.elements[key]?.value ?? "").trim().length > 0).length;
+  $("check-fields-count").textContent = `${filled}/${REQUIRED_KEYS.length}`;
+  const consents = CONSENTS.every((c) => form.elements[c.key].checked);
+  const marks = { fields: filled === REQUIRED_KEYS.length, files: project.ok, consents };
+  for (const li of $("checklist").children) li.classList.toggle("is-done", Boolean(marks[li.dataset.check]));
 }
 
 /* ---------------- klasör seçimi ---------------- */
@@ -266,7 +319,7 @@ function showFailure(message, { suggestFolder = false } = {}) {
 
 function showSuccess(result) {
   state.busy = false;
-  showProgress("done", { title: "Teslim tamamlandı 🎉", percent: 100, text: `${result.folder}/` });
+  showProgress("done", { title: "Teslim alındı", percent: 100, text: `${result.folder}/` });
   for (const li of $("progress-steps").children) if (!li.hidden) li.className = "is-done";
   $("progress-error").hidden = true;
   $("success").hidden = false;
@@ -477,7 +530,7 @@ async function resumeLastJob() {
     } else {
       save(JOB_KEY, null);
       panel.hidden = false;
-      panel.className = "banner banner-error";
+      panel.className = "notice notice-error";
       panel.textContent = `Önceki teslim denemen tamamlanmadı: ${view.message || "bilinmeyen hata"} Formu kontrol edip tekrar gönder.`;
     }
   } catch {
@@ -513,18 +566,16 @@ function startClock(closeAt) {
 
 function applyConfig(config) {
   state.config = config;
-  $("eyebrow").textContent = config.jamName;
   $("foot-name").textContent = config.jamName;
   $("foot-repo").href = config.repoUrl;
   $("access-code-field").hidden = !config.accessCodeRequired;
-  if (!config.repoPublic) {
-    $("visibility-line").innerHTML = "";
-    $("visibility-line").append(
-      "Akajam reposu şu an gizli olabilir, ancak ",
-      Object.assign(document.createElement("strong"), { textContent: "ileride herkese açılabilir" }),
-      "; dosyaların herkesçe görülebileceğini varsayarak gönder.",
-    );
-  }
+  const repoName = Object.assign(document.createElement("span"), { className: "mono", textContent: config.repo });
+  $("visibility-line").replaceChildren(
+    repoName,
+    config.repoPublic
+      ? " herkese açık bir repo: kod, PDF ve ekip isimleri herkes tarafından görülebilir."
+      : " şu an gizli olabilir ama ileride herkese açılabilir; dosyaların herkesçe görülebileceğini varsayarak gönder.",
+  );
   if (!config.ready) {
     $("setup-notice").hidden = false;
     $("setup-notice-text").textContent = "Sunucu ayarları (GitHub erişimi) tamamlanmamış. Organizatör ayarları bitirince teslim açılacak.";
@@ -547,7 +598,9 @@ async function init() {
       event.target.removeAttribute?.("aria-invalid");
     }
     saveDraft();
+    renderManifest();
   });
+  form.addEventListener("change", renderManifest);
   for (const radio of form.elements.method) radio.addEventListener("change", () => {
     setMethod(radio.value);
     form.querySelector('[data-error-for="method"]').textContent = "";
@@ -561,6 +614,7 @@ async function init() {
     state.zip = null;
     form.querySelector('[data-error-for="folder"]').textContent = "";
     renderFolder();
+    renderManifest();
   });
 
   form.addEventListener("submit", (event) => {
