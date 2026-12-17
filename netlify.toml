@@ -1,0 +1,23 @@
+# Akajam teslim sistemi — Netlify yapılandırması
+[build]
+  publish = "web"
+  # Statik site derleme gerektirmez; fonksiyonlar netlify/functions altında.
+  command = "echo 'derleme yok'"
+  # Yalnızca submissions/ değiştiyse (her teslim commit'i) yeniden deploy etme → build kredisi harcanmaz.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)submissions'"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ttf binary
+*.pdf binary
+# Teslim dosyalarına satır sonu dönüşümü uygulanmasın (bayt bayt korunur)
+submissions/** -text
