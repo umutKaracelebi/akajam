@@ -1,6 +1,7 @@
 import {
   CONSENTS,
   FIELDS,
+  LARGE_SUBMISSION_BYTES,
   LIMITS,
   checkProjectPath,
   findEngineRoots,
@@ -9,7 +10,7 @@ import {
   slugify,
   validateSubmission,
 } from "./shared/rules.js";
-import { buildZip, sha256Hex } from "./shared/zip.js";
+import { buildZip, chunkHashes } from "./shared/zip.js";
 
 const $ = (id) => document.getElementById(id);
 const form = $("form");
@@ -22,7 +23,7 @@ const state = {
   config: null,
   method: "",
   folder: null, // { files: [{path, size, file}], skipped: [{path, reason}], totalBytes, problems }
-  zip: null, // { blob, sha256, entries }
+  zip: null, // { blob, hashes, manifest, entries }
   busy: false,
   lastError: null,
 };
@@ -169,14 +170,21 @@ function scanFolder(fileList, limits) {
   }
   files.sort((a, b) => (a.path < b.path ? -1 : 1));
   const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
+  // Akajam ebat sınırı koymaz; yalnızca GitHub'ın kuralları engeller.
   const problems = [];
   if (files.length === 0) problems.push("Seçilen klasörde yüklenecek dosya yok.");
-  if (files.length > limits.maxFiles) problems.push(`Çok fazla dosya: ${files.length} (sınır ${limits.maxFiles}). Gereksiz klasörleri çıkar.`);
-  if (totalBytes > limits.maxTotalBytes)
-    problems.push(`Toplam boyut ${formatBytes(totalBytes)}; sınır ${formatBytes(limits.maxTotalBytes)}. Build/önbellek/video gibi büyük dosyaları çıkar.`);
+  if (files.length > limits.maxFiles) problems.push(`Çok fazla dosya: ${files.length} (en fazla ${limits.maxFiles}). Gereksiz klasörleri çıkar.`);
   const big = files.filter((f) => f.size > limits.maxFileBytes);
-  for (const f of big.slice(0, 5)) problems.push(`"${f.path}" çok büyük (${formatBytes(f.size)}; dosya başına sınır ${formatBytes(limits.maxFileBytes)}).`);
-  return { files, skipped, totalBytes, problems, big: new Set(big.map((f) => f.path)) };
+  for (const f of big.slice(0, 5))
+    problems.push(`"${f.path}" ${formatBytes(f.size)}: GitHub 100 MB'tan büyük dosyaları kabul etmiyor. Bu dosyayı klasörden çıkar (oynanabilir build'i itch.io'ya koyabilirsin).`);
+  if (big.length > 5) problems.push(`…ve 100 MB'tan büyük ${big.length - 5} dosya daha.`);
+  if (totalBytes > limits.maxTotalBytes)
+    problems.push(`Toplam ${formatBytes(totalBytes)}: GitHub tek seferde en fazla ~${formatBytes(limits.maxTotalBytes)} kabul ediyor. Build/önbellek/video gibi büyük dosyaları çıkar.`);
+  const warning =
+    problems.length === 0 && totalBytes > LARGE_SUBMISSION_BYTES
+      ? `Büyük teslim (${formatBytes(totalBytes)}): yükleme internet hızına göre uzun sürebilir. Yarıda kalırsa “Tekrar dene” kaldığı yerden devam eder.`
+      : "";
+  return { files, skipped, totalBytes, problems, warning, big: new Set(big.map((f) => f.path)) };
 }
 
 function renderFolder() {
@@ -188,7 +196,9 @@ function renderFolder() {
   $("sum-size").textContent = formatBytes(folder.totalBytes);
   $("sum-skipped").textContent = String(folder.skipped.length);
   $("sum-skipped-wrap").hidden = folder.skipped.length === 0;
-  $("sum-limits").textContent = `Sınırlar: en fazla ${limits.maxFiles} dosya, toplam ${formatBytes(limits.maxTotalBytes)}, dosya başına ${formatBytes(limits.maxFileBytes)}.`;
+  $("sum-limits").textContent = `Ebat sınırı yok. Yalnızca GitHub'ın kuralı geçerli: tek dosya en fazla 100 MB, tek teslim en fazla ~${formatBytes(limits.maxTotalBytes)}.`;
+  $("sum-warning").textContent = folder.warning;
+  $("sum-warning").hidden = !folder.warning;
 
   const problems = $("folder-problems");
   problems.replaceChildren(...folder.problems.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
@@ -274,25 +284,27 @@ async function ensureZip() {
   const folder = state.folder;
   showProgress("pack", { title: "Teslim gönderiliyor…", percent: 0, text: "Dosyalar okunuyor…" });
   const { blob, entries } = await buildZip(
-    folder.files.map((f) => ({ path: f.path, size: f.size, read: async () => new Uint8Array(await f.file.arrayBuffer()) })),
+    folder.files.map((f) => ({ path: f.path, size: f.size, blob: f.file })),
     {
       onProgress: ({ index, total, path, bytesDone, bytesTotal }) =>
         showProgress("pack", { percent: bytesTotal ? (bytesDone / bytesTotal) * 100 : (index / total) * 100, text: `${index}/${total} · ${path}` }),
     },
   );
-  showProgress("pack", { percent: 100, text: "Paket doğrulanıyor (SHA-256)…" });
-  const sha256 = await sha256Hex(await blob.arrayBuffer());
-  state.zip = { blob, sha256, entries };
+  const chunkSize = state.config?.limits?.chunkSize ?? LIMITS.chunkSize;
+  const { hashes, manifest } = await chunkHashes(blob, chunkSize, (done, total) =>
+    showProgress("pack", { percent: (done / total) * 100, text: `Paket doğrulanıyor (SHA-256) · ${done}/${total} parça` }),
+  );
+  state.zip = { blob, hashes, manifest, chunkSize, entries };
   return state.zip;
 }
 
 async function getUploadSession(zip, accessCode) {
-  const key = UPLOAD_PREFIX + zip.sha256;
+  const key = UPLOAD_PREFIX + zip.manifest;
   const saved = load(key);
   if (saved?.uploadId && saved?.token) {
     try {
       const status = await api(`/api/upload/status?id=${encodeURIComponent(saved.uploadId)}&token=${encodeURIComponent(saved.token)}`);
-      if (status.sha256 === zip.sha256 && status.size === zip.blob.size) {
+      if (status.manifest === zip.manifest && status.size === zip.blob.size) {
         return { ...saved, chunkSize: status.chunkSize, chunkCount: status.chunkCount, received: new Set(status.received) };
       }
     } catch {
@@ -301,8 +313,9 @@ async function getUploadSession(zip, accessCode) {
   }
   const created = await postJson("/api/upload/init", {
     size: zip.blob.size,
-    sha256: zip.sha256,
     fileCount: zip.entries,
+    chunkSize: zip.chunkSize,
+    chunkHashes: zip.hashes,
     accessCode,
   });
   const session = { uploadId: created.uploadId, token: created.token };
@@ -313,12 +326,11 @@ async function getUploadSession(zip, accessCode) {
 async function uploadChunk(session, zip, index) {
   const start = index * session.chunkSize;
   const bytes = new Uint8Array(await zip.blob.slice(start, Math.min(start + session.chunkSize, zip.blob.size)).arrayBuffer());
-  const digest = await sha256Hex(bytes);
   for (let attempt = 0; ; attempt += 1) {
     try {
       await api(`/api/upload/chunk?id=${encodeURIComponent(session.uploadId)}&index=${index}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/octet-stream", "X-Upload-Token": session.token, "X-Chunk-Sha256": digest },
+        headers: { "Content-Type": "application/octet-stream", "X-Upload-Token": session.token },
         body: bytes,
       });
       return bytes.length;
@@ -419,7 +431,7 @@ async function submit() {
     const queued = await postJson("/api/submit", payload);
     const result = queued.status === "done" ? queued.result : await pollJob(queued.jobId, queued.jobToken);
     save(JOB_KEY, null);
-    if (state.zip) save(UPLOAD_PREFIX + state.zip.sha256, null);
+    if (state.zip) save(UPLOAD_PREFIX + state.zip.manifest, null);
     showSuccess(result);
   } catch (error) {
     state.lastError = error;

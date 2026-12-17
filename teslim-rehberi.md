@@ -33,8 +33,10 @@ reposuna kopyalanır ve orijinal repo linkin teslim kaydına eklenir.
 3. Sayfa dosya sayısını, toplam boyutu ve dosya listesini gösterir. Şunlar otomatik atlanır:
    `.git`, `node_modules`, `.godot`, `.import`, Unity'nin `Library/Temp/Logs/obj/UserSettings`,
    Unreal'ın `Intermediate/Saved/DerivedDataCache` klasörleri.
-4. Sınırlar: toplam **100 MB**, dosya başına **50 MB**, en fazla **3000 dosya**. Aşarsan sayfa
-   hangi dosyanın sorun olduğunu söyler. Büyük build çıktılarını ve videoları çıkar.
+4. **Ebat sınırı yok.** Tek kural GitHub'dan geliyor: **100 MB'tan büyük tek bir dosya** yüklenemez
+   (toplam teslim en fazla ~1,9 GB). Böyle bir dosya varsa sayfa adını gösterir; o dosyayı çıkar.
+   Oynanabilir build'i itch.io'ya koyup linkini formda verebilirsin. Büyük teslimlerin yüklenmesi
+   internet hızına göre uzun sürebilir; yarıda kalırsa kaldığı yerden devam eder.
 
 Klasör seçme çoğu iPhone/iPad'de çalışmaz. Bilgisayardan yükle ya da GitHub yolunu kullan.
 

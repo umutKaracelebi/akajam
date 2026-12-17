@@ -61,15 +61,29 @@ tek commit olur. Ref güncellemesi "eski sha" kontrolüyle atomik yapılır; ayn
    değil" uyarısı görünmüyorsa ayarlar tamamdır. Küçük bir deneme klasörüyle teslim yap ve repoda
    `submissions/` altında göründüğünü kontrol et (denemeyi sonra repodan silebilirsin).
 
+**Netlify kredisi (ücretsiz plan: ayda 300 kredi, katı sınır; bitince site duraklatılır).** Production
+deploy başına 15 kredi harcanır. Hesaplama GB-saat başına 10, istekler 10.000 başına 2 kredidir.
+Tahminen 1 GB'lık bir klasör yüklemesi ~1 kredi tutar. Bant genişliği (GB başına 20 kredi) belgelere
+göre siteden dışarı giden veridir; içeri gelen yüklemeler bu kapsamda değildir. Function'ın GitHub'a
+yaptığı push'un bant genişliği sayılıp sayılmadığı belgelerde açık değil. Jam sırasında
+*Team → Usage* sayfasını izle.
+
 Teslim commit'lerinin mesajında `[skip ci]` olduğu için Netlify bu commit'lerde yeniden deploy
 yapmaz. Ayrıca `netlify.toml`'daki `ignore` kuralı yalnızca `submissions/` değiştiğinde build'i atlar.
 Böylece build kredisi harcanmaz.
 
 ## Sınırlar ve güvenlik
 
-- Teslim başına varsayılan sınırlar: **100 MB** toplam, **50 MB** dosya başına (GitHub 100 MB üstünü
-  reddeder), **3000** dosya. Ortam değişkenleriyle düşürülebilir. Yükleme parçası 2 MiB'dir,
-  Netlify'ın ~4,5 MB'lık ikili gövde sınırının epey altında kalır.
+- **Akajam ebat sınırı koymaz.** Geçerli olan yalnızca GitHub'ın kuralları: tek dosya **100 MB'ı
+  geçemez** ve tek bir push en fazla ~2 GB olabilir (pay bırakılarak teslim başına 1,9 GB). Bunları
+  aşan dosyalar daha yüklemeden sayfada gösterilir. İsteyen organizatör `MAX_TOTAL_MB`,
+  `MAX_FILE_MB` ve `MAX_FILES` ile daha düşük sınır koyabilir.
+- Büyük teslimler için hat akışlıdır. Tarayıcı zip'i belleğe kopyalamadan oluşturur. Sunucu
+  8 MB'tan büyük dosyaları belleğe almadan doğrudan yükleme parçalarından okur; packfile'ı da
+  GitHub'a akış hâlinde gönderir. Ölçüm: 631 MB ve 1,39 GB'lık teslimlerde function'ın ek belleği
+  ~220 MB'ta sabit kaldı (Netlify sınırı 1 GB), işleme 16 ve 43 saniye sürdü.
+- Yükleme parçası 2 MiB'dir, Netlify'ın ~4,5 MB'lık ikili gövde sınırının epey altında kalır.
+  Her parçanın SHA-256'sı yüklemeden önce bildirilir ve sunucuda doğrulanır.
 - GitHub token'ı yalnızca Netlify ortam değişkenindedir. Tarayıcıya, yanıtlara ve loglara gitmez
   (loglardaki token benzeri değerler `[gizli]` olarak maskelenir).
 - Takım klasör adı `[a-z0-9-]` ile sınırlıdır (Türkçe harfler dönüştürülür). Proje içindeki yollarda
@@ -88,7 +102,7 @@ Böylece build kredisi harcanmaz.
 
 ```bash
 npm install
-npm test                 # 28 test: form, slug, yol güvenliği, ZIP/tar, PDF, git push, uçtan uca akış
+npm test                 # 30 test: form, slug, yol güvenliği, ZIP/tar, PDF, git push, uçtan uca akış
 npm run dev              # http://localhost:8888 — Netlify'daki handler'ların aynısı
 ```
 
@@ -103,8 +117,10 @@ CI (isteğe bağlı): `docs/ci-test.yml.ornek` dosyasını `.github/workflows/te
 Bu dosyayı `gh` ile push edebilmek için önce `gh auth refresh -s workflow` gerekir (ya da GitHub
 web arayüzünden ekle).
 
-Fontlar: `assets/fonts/` altındaki Noto Sans alt kümeleri (OFL) `npm run build:fonts` ile
-`lib/fonts.generated.mjs` içine gömülür. Ayrıntılar betiğin başındaki açıklamada.
+Fontlar: `assets/fonts/` altındaki Noto Sans alt kümeleri (OFL) ve PDF logosu
+(`assets/brand/akajam-wordmark-pdf.png`) `npm run build:fonts` ile `lib/*.generated.mjs` içine
+gömülür. Ayrıntılar betiğin başındaki açıklamada. Logonun orijinali `assets/brand/` altında,
+sitede kullanılan kırpılmış hâlleri `web/assets/` altında.
 
 ## Dosyalar
 

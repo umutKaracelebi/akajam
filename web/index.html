@@ -5,33 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Akajam — oyun teslimi</title>
     <meta name="description" content="Akajam game jam oyun teslim sayfası: takım formunu doldur, oyun projeni GitHub linkiyle ya da klasör seçerek gönder." />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0a0b0d" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c9f24d'/%3E%3Cpath d='M11 22V10h3.4v12zM17 10h3.4l4 6-4 6H17l4-6z' fill='%230a0b0d'/%3E%3C/svg%3E"
-    />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f7fbfe" />
+    <meta property="og:title" content="Akajam — oyun teslimi" />
+    <meta property="og:description" content="Ayhan Kökmen Fen Lisesi game jam etkinliği: oyununu buradan teslim et." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="assets/og.png" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <div class="glow" aria-hidden="true"></div>
-
     <header class="hero">
       <div class="wrap">
-        <p class="eyebrow">
-          <span class="dot" aria-hidden="true"></span>
-          <span id="eyebrow">akajam · 2026</span>
-        </p>
-        <h1>Oyununu teslim et</h1>
-        <p class="tagline">
-          Takım formunu doldur, projeni <strong>GitHub linkiyle</strong> ya da <strong>klasör seçerek</strong> gönder.
-          Her şey Akajam reposunda <code>submissions/&lt;takım&gt;/</code> altında toplanır.
-        </p>
-        <div class="stats" id="stats" hidden>
-          <div class="stat" id="clock-stat">
-            <span class="stat-num" id="stat-clock">—</span>
-            <span class="stat-label" id="clock-label">son teslime</span>
+        <h1 class="logo">
+          <img src="assets/akajam-logo.png" width="1400" height="638" alt="Akajam — Ayhan Kökmen Fen Lisesi game jam etkinliği" />
+        </h1>
+        <div class="hero-text">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span id="eyebrow">Akajam 2026</span> · oyun teslimi</p>
+          <h2 class="hero-title">Oyununu teslim et</h2>
+          <p class="tagline">
+            Takım formunu doldur, projeni <strong>GitHub linkiyle</strong> ya da <strong>klasör seçerek</strong> gönder.
+            Her şey Akajam reposunda <code>submissions/&lt;takım&gt;/</code> altında toplanır.
+          </p>
+          <div class="stats" id="stats" hidden>
+            <div class="stat" id="clock-stat">
+              <span class="stat-num" id="stat-clock">—</span>
+              <span class="stat-label" id="clock-label">son teslime</span>
+            </div>
           </div>
         </div>
       </div>
@@ -147,6 +148,7 @@
               <p class="hint" id="picker-hint">
                 Oyun projesinin ana klasörünü seç (ör. Godot'ta <code>project.godot</code>, Unity'de <code>Assets</code> klasörünün olduğu yer).
                 <code>.git</code>, <code>node_modules</code>, <code>.godot</code>, Unity <code>Library/Temp</code> gibi önbellekler otomatik atlanır.
+                Ebat sınırı yok; yalnızca GitHub 100 MB'tan büyük tek dosyaları kabul etmiyor.
               </p>
             </div>
             <p class="error" id="folder-unsupported" hidden>
@@ -159,6 +161,7 @@
                 <span id="sum-skipped-wrap"><strong id="sum-skipped">0</strong> atlandı</span>
               </div>
               <p class="summary-limits" id="sum-limits"></p>
+              <p class="summary-warn" id="sum-warning" hidden></p>
               <ul class="problems" id="folder-problems"></ul>
               <details class="filelist">
                 <summary>Dosya listesini göster</summary>

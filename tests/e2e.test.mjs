@@ -13,17 +13,18 @@ import { loadConfig } from "../lib/config.mjs";
 import { LocalBareRemote } from "../lib/local-remote.mjs";
 import { MemoryStore } from "../lib/store.mjs";
 import { processJob } from "../lib/process.mjs";
-import { buildZip, sha256Hex } from "../web/shared/zip.js";
+import { buildZip, chunkHashes } from "../web/shared/zip.js";
 import { git, hasCommand, initBareRepo, lsTree, rmrf, sampleForm, tempDir } from "./helpers.mjs";
 
 const FAKE_TOKEN = ["ghp", "S3cr3tT0k3n".repeat(4)].join("_"); // sahte, test amaçlı
 const SECRET = crypto.randomBytes(32).toString("hex");
+const CHUNK = 4096;
 
 function setup({ env = {}, github } = {}) {
   const dir = tempDir();
   const bare = initBareRepo(dir);
   const config = loadConfig({ GITHUB_TOKEN: FAKE_TOKEN, UPLOAD_SECRET: SECRET, GITHUB_REPO: "umutKaracelebi/akajam", ...env });
-  config.limits.chunkSize = 4096; // testte çok parçalı yüklemeyi zorla
+  config.limits.chunkSize = CHUNK; // testte çok parçalı yüklemeyi zorla
   const store = new MemoryStore();
   const remote = new LocalBareRemote(bare);
   const pending = [];
@@ -67,12 +68,13 @@ async function sampleProjectZip(dir, extra = []) {
   }
   const entries = Object.keys(files).map((rel) => {
     const data = fs.readFileSync(path.join(project, rel));
-    return { path: rel, size: data.length, read: async () => new Uint8Array(data) };
+    return { path: rel, size: data.length, blob: new Blob([data]) };
   });
-  for (const e of extra) entries.push({ path: e.path, size: e.data.length, read: async () => new Uint8Array(e.data) });
+  for (const e of extra) entries.push({ path: e.path, size: e.data.length, blob: new Blob([e.data]) });
   const { blob, entries: count } = await buildZip(entries);
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  return { bytes, sha256: await sha256Hex(bytes), count, files };
+  const { hashes } = await chunkHashes(blob, CHUNK);
+  return { bytes, count, files, init: { size: bytes.length, fileCount: count, chunkSize: CHUNK, chunkHashes: hashes } };
 }
 
 async function uploadChunks(ctx, init, bytes, indexes) {
@@ -80,7 +82,7 @@ async function uploadChunks(ctx, init, bytes, indexes) {
     const chunk = bytes.subarray(index * init.chunkSize, (index + 1) * init.chunkSize);
     const res = await call(handlers.handleUploadChunk, ctx, `/api/upload/chunk?id=${init.uploadId}&index=${index}`, {
       method: "PUT",
-      headers: { "X-Upload-Token": init.token, "X-Chunk-Sha256": await sha256Hex(chunk) },
+      headers: { "X-Upload-Token": init.token },
       body: chunk,
     });
     assert.equal(res.status, 200, JSON.stringify(res.body));
@@ -96,7 +98,7 @@ test("klasör teslimi: parça parça yükleme, yarıda kalıp devam etme, tek co
     assert.equal(config.body.ready, true);
     assert.ok(!JSON.stringify(config.body).includes(FAKE_TOKEN), "config yanıtında token olmamalı");
 
-    const init = (await post(handlers.handleUploadInit, ctx, "/api/upload/init", { size: zip.bytes.length, sha256: zip.sha256, fileCount: zip.count })).body;
+    const init = (await post(handlers.handleUploadInit, ctx, "/api/upload/init", zip.init)).body;
     assert.ok(init.chunkCount >= 3, `çok parçalı olmalı: ${init.chunkCount}`);
 
     // İlk yarıyı yükle, sonra "bağlantı koptu"
@@ -167,7 +169,7 @@ test("klasör teslimi: parça parça yükleme, yarıda kalıp devam etme, tek co
 
     // Aynı takım adıyla başka bir teslim → ayrı klasör (-2), öncekinin üzerine yazılmaz
     const zip2 = await sampleProjectZip(path.join(env.dir, "ikinci"));
-    const init2 = (await post(handlers.handleUploadInit, ctx, "/api/upload/init", { size: zip2.bytes.length, sha256: zip2.sha256, fileCount: zip2.count })).body;
+    const init2 = (await post(handlers.handleUploadInit, ctx, "/api/upload/init", zip2.init)).body;
     await uploadChunks(ctx, init2, zip2.bytes, [...Array(init2.chunkCount).keys()]);
     const submit2 = await post(handlers.handleSubmit, ctx, "/api/submit", { method: "folder", form: sampleForm(), upload: { id: init2.uploadId, token: init2.token } });
     await env.drain();
@@ -179,12 +181,35 @@ test("klasör teslimi: parça parça yükleme, yarıda kalıp devam etme, tek co
   }
 });
 
+test("büyük teslim yolu: bellek bütçesi aşılınca nesneler geçici depoya taşınır, sonra temizlenir", async () => {
+  const env = setup();
+  try {
+    const { ctx, bare } = env;
+    const pending = [];
+    ctx.triggerProcess = async (jobId) => pending.push(processJob(jobId, { ...ctx, memoryBudget: 2048 }));
+    const zip = await sampleProjectZip(env.dir);
+    const init = (await post(handlers.handleUploadInit, ctx, "/api/upload/init", zip.init)).body;
+    await uploadChunks(ctx, init, zip.bytes, [...Array(init.chunkCount).keys()]);
+    const submit = await post(handlers.handleSubmit, ctx, "/api/submit", { method: "folder", form: sampleForm(), upload: { id: init.uploadId, token: init.token } });
+    await Promise.all(pending);
+    const job = await call(handlers.handleJob, ctx, `/api/job?id=${submit.body.jobId}&token=${encodeURIComponent(submit.body.jobToken)}`);
+    assert.equal(job.body.status, "done", JSON.stringify(job.body));
+    const png = git(bare, "show", "main:submissions/piksel-korsanlari/proje/görseller/kedi.png");
+    assert.ok(png.equals(zip.files["görseller/kedi.png"]));
+    git(bare, "fsck", "--strict", "--no-dangling");
+    assert.deepEqual(await ctx.store.list("spill/"), [], "geçici nesneler silinmeli");
+    assert.deepEqual(await ctx.store.list(`uploads/${init.uploadId}/chunk/`), [], "parçalar silinmeli");
+  } finally {
+    env.cleanup();
+  }
+});
+
 test("güvenlik: bozuk parça, yanlış token, sahte işleyici çağrısı, bal küpü, erişim kodu, hız sınırı", async () => {
   const env = setup({ env: { JAM_ACCESS_CODE: "kedi2026", RATE_UPLOADS_PER_HOUR: "3" } });
   try {
     const { ctx } = env;
     const zip = await sampleProjectZip(env.dir);
-    const initBody = { size: zip.bytes.length, sha256: zip.sha256, fileCount: zip.count };
+    const initBody = zip.init;
 
     assert.equal((await post(handlers.handleUploadInit, ctx, "/api/upload/init", initBody)).status, 403);
     assert.equal((await post(handlers.handleUploadInit, ctx, "/api/upload/init", { ...initBody, accessCode: "yanlis" })).status, 403);
@@ -195,25 +220,30 @@ test("güvenlik: bozuk parça, yanlış token, sahte işleyici çağrısı, bal 
     const huge = await post(handlers.handleUploadInit, ctx, "/api/upload/init", { ...initBody, size: 10 * 1024 ** 3, accessCode: "kedi2026" });
     assert.equal(huge.status, 413);
 
-    // Bozuk parça (özet tutmuyor)
+    // Bozuk parça (aktarımda bir bayt değişmiş → özet tutmuyor)
     const chunk = zip.bytes.subarray(0, init.chunkSize);
+    const damaged = Buffer.from(chunk);
+    damaged[100] ^= 0xff;
     const bad = await call(handlers.handleUploadChunk, ctx, `/api/upload/chunk?id=${init.uploadId}&index=0`, {
       method: "PUT",
-      headers: { "X-Upload-Token": init.token, "X-Chunk-Sha256": "0".repeat(64) },
-      body: chunk,
+      headers: { "X-Upload-Token": init.token },
+      body: damaged,
     });
     assert.equal(bad.status, 422);
+    // Geçersiz özet listesi
+    const badHashes = await post(handlers.handleUploadInit, ctx, "/api/upload/init", { ...initBody, chunkHashes: ["x"], accessCode: "kedi2026" });
+    assert.equal(badHashes.status, 400);
     // Yanlış token
     const forged = await call(handlers.handleUploadChunk, ctx, `/api/upload/chunk?id=${init.uploadId}&index=0`, {
       method: "PUT",
-      headers: { "X-Upload-Token": `${Math.floor(Date.now() / 1000) + 999}.sahte`, "X-Chunk-Sha256": await sha256Hex(chunk) },
+      headers: { "X-Upload-Token": `${Math.floor(Date.now() / 1000) + 999}.sahte` },
       body: chunk,
     });
     assert.equal(forged.status, 403);
     // Aralık dışı parça
     const range = await call(handlers.handleUploadChunk, ctx, `/api/upload/chunk?id=${init.uploadId}&index=9999`, {
       method: "PUT",
-      headers: { "X-Upload-Token": init.token, "X-Chunk-Sha256": await sha256Hex(chunk) },
+      headers: { "X-Upload-Token": init.token },
       body: chunk,
     });
     assert.equal(range.status, 400);
@@ -250,7 +280,7 @@ test("klasör teslimi: ZIP içindeki tehlikeli yollar repoya yazılmaz", async (
       { path: ".git/hooks/post-checkout", data: Buffer.from("rm -rf /") },
       { path: "aux.txt", data: Buffer.from("x") },
     ]);
-    const init = (await post(handlers.handleUploadInit, ctx, "/api/upload/init", { size: zip.bytes.length, sha256: zip.sha256, fileCount: zip.count })).body;
+    const init = (await post(handlers.handleUploadInit, ctx, "/api/upload/init", zip.init)).body;
     await uploadChunks(ctx, init, zip.bytes, [...Array(init.chunkCount).keys()]);
     const submit = await post(handlers.handleSubmit, ctx, "/api/submit", { method: "folder", form: sampleForm({ teamName: "Kötü Niyet" }), upload: { id: init.uploadId, token: init.token } });
     await env.drain();
@@ -280,7 +310,7 @@ test("GitHub teslimi: herkese açık repo kopyalanır, orijinal link ve commit k
       return { owner, repo, fullName: `${owner}/${repo}`, htmlUrl: `https://github.com/${owner}/${repo}`, defaultBranch: "main", sizeKB: 12 };
     },
     resolveBranch: async () => commit,
-    downloadTarball: async () => tarball,
+    openTarball: async () => [tarball],
   };
   const env = setup({ github });
   try {
@@ -323,7 +353,7 @@ test("hata: push başarısız olursa iş 'failed' olur, mesajda/logda token gör
       },
     };
     const zip = await sampleProjectZip(env.dir);
-    const init = (await post(handlers.handleUploadInit, ctx, "/api/upload/init", { size: zip.bytes.length, sha256: zip.sha256, fileCount: zip.count })).body;
+    const init = (await post(handlers.handleUploadInit, ctx, "/api/upload/init", zip.init)).body;
     await uploadChunks(ctx, init, zip.bytes, [...Array(init.chunkCount).keys()]);
     const submit = await post(handlers.handleSubmit, ctx, "/api/submit", { method: "folder", form: sampleForm(), upload: { id: init.uploadId, token: init.token } });
     await env.drain();
@@ -360,7 +390,7 @@ test("yapılandırma eksikse sistem kapalı ve sebep gizli değişken değeri i�
 test("teslim süresi dolduysa yeni yükleme kabul edilmez", async () => {
   const env = setup({ env: { SUBMISSIONS_CLOSE_AT: "2020-01-01T00:00:00Z" } });
   try {
-    const res = await post(handlers.handleUploadInit, env.ctx, "/api/upload/init", { size: 100, sha256: "a".repeat(64), fileCount: 1 });
+    const res = await post(handlers.handleUploadInit, env.ctx, "/api/upload/init", { size: 100, fileCount: 1, chunkSize: CHUNK, chunkHashes: ["a".repeat(64)] });
     assert.equal(res.status, 403);
     assert.equal(res.body.code, "CLOSED");
   } finally {

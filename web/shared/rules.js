@@ -3,14 +3,25 @@
  * Bağımlılık yok; saf ES module.
  */
 
+const MiB = 1024 * 1024;
+
+/**
+ * Akajam kendi ebat sınırı koymaz. Buradaki üst değerler GitHub'ın kurallarıdır:
+ * - 100 MiB'tan büyük dosyalar GitHub tarafından reddedilir.
+ * - Tek push en fazla 2 GB olabilir (pay bırakarak 1900 MiB).
+ * Organizatör isterse ortam değişkenleriyle daha düşük sınır koyabilir.
+ */
 export const LIMITS = Object.freeze({
-  chunkSize: 2 * 1024 * 1024, // 2 MiB — Netlify'ın ~4.5 MB ikili sınırının epey altında
-  maxFiles: 3000,
-  maxFileBytes: 50 * 1024 * 1024, // GitHub 100 MB'ı reddeder, 50 MB'da uyarır
-  maxTotalBytes: 100 * 1024 * 1024,
+  chunkSize: 2 * MiB, // Netlify'ın ~4.5 MB ikili gövde sınırının epey altında
+  maxFiles: 50000,
+  maxFileBytes: 100 * MiB - 1,
+  maxTotalBytes: 1900 * MiB,
   maxPathLength: 300,
   maxMembers: 12,
 });
+
+/** Bu boyutun üstündeki teslimlerde kullanıcıya "uzun sürebilir" uyarısı gösterilir. */
+export const LARGE_SUBMISSION_BYTES = 300 * MiB;
 
 /** Form alanları: anahtar → etiket, sınırlar. Sıra PDF'teki sıradır. */
 export const FIELDS = [
@@ -249,5 +260,6 @@ export function formatBytes(bytes) {
   const n = Number(bytes) || 0;
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1).replace(".", ",")} KB`;
-  return `${(n / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
+  if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
+  return `${(n / (1024 * 1024 * 1024)).toFixed(1).replace(".", ",")} GB`;
 }

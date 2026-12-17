@@ -12,7 +12,7 @@ const LIMITS = { maxFiles: 100, maxFileBytes: 5 * 1024 * 1024, maxTotalBytes: 10
 const enc = new TextEncoder();
 const file = (p, content) => {
   const bytes = typeof content === "string" ? enc.encode(content) : content;
-  return { path: p, size: bytes.length, read: async () => bytes };
+  return { path: p, size: bytes.length, blob: new Blob([bytes]) };
 };
 
 async function zipBytes(files, opts) {
@@ -30,7 +30,7 @@ test("ZIP: tarayıcı yazıcısı ↔ sunucu okuyucusu (deflate + Türkçe adlar
     file("boş.txt", ""),
   ];
   const zip = await zipBytes(files);
-  const out = readZip(zip, LIMITS);
+  const out = await readZip(zip, LIMITS);
   assert.deepEqual(out.map((f) => f.path).sort(), files.map((f) => f.path).sort());
   const byPath = Object.fromEntries(out.map((f) => [f.path, f.data]));
   assert.deepEqual(new Uint8Array(byPath["sahneler/ana-sahne.tscn"]), big);
@@ -49,12 +49,12 @@ test("ZIP: bozuk veri, şifreli girdi ve boyut sınırları reddedilir", async (
   const zip = await zipBytes([file("a.txt", "merhaba dünya, bu bir test metnidir")], { compress: false });
   const corrupted = Buffer.from(zip);
   corrupted[35] ^= 0xff; // veri baytını boz → CRC tutmaz
-  assert.throws(() => readZip(corrupted, LIMITS), UserError);
-  assert.throws(() => readZip(Buffer.from("PK değil"), LIMITS), UserError);
-  assert.throws(() => readZip(zip, { ...LIMITS, maxFileBytes: 5 }), /çok büyük/);
-  assert.throws(() => readZip(zip, { ...LIMITS, maxTotalBytes: 5 }), /Toplam/);
+  await assert.rejects(readZip(corrupted, LIMITS), UserError);
+  await assert.rejects(readZip(Buffer.from("PK değil, bu bir zip değil ama yeterince uzun bir metin"), LIMITS), UserError);
+  await assert.rejects(readZip(zip, { ...LIMITS, maxFileBytes: 5 }), /GitHub/);
+  await assert.rejects(readZip(zip, { ...LIMITS, maxTotalBytes: 5 }), /toplamı/);
   const many = await zipBytes(Array.from({ length: 5 }, (_, i) => file(`f${i}.txt`, "x")));
-  assert.throws(() => readZip(many, { ...LIMITS, maxFiles: 4 }), /Çok fazla/);
+  await assert.rejects(readZip(many, { ...LIMITS, maxFiles: 4 }), /Çok fazla/);
 });
 
 test("ZIP bombası: bildirilen boyuttan fazla açılan veri reddedilir", async () => {
@@ -63,10 +63,10 @@ test("ZIP bombası: bildirilen boyuttan fazla açılan veri reddedilir", async (
   const buf = Buffer.from(zip);
   const cd = buf.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
   buf.writeUInt32LE(1000, cd + 24);
-  assert.throws(() => readZip(buf, LIMITS), UserError);
+  await assert.rejects(readZip(buf, LIMITS), UserError);
 });
 
-test("tar.gz (GitHub arşivi): üst klasör atılır, uzun yollar ve çalıştırılabilir bit korunur, sembolik bağ atlanır", { skip: !hasCommand("tar") }, () => {
+test("tar.gz (GitHub arşivi): üst klasör atılır, uzun yollar ve çalıştırılabilir bit korunur, sembolik bağ atlanır", { skip: !hasCommand("tar") }, async () => {
   const dir = tempDir();
   try {
     const top = path.join(dir, "umut-oyun-abc1234");
@@ -85,14 +85,27 @@ test("tar.gz (GitHub arşivi): üst klasör atılır, uzun yollar ve çalıştı
     }
     const archive = path.join(dir, "repo.tar.gz");
     execFileSync("tar", ["-czf", "repo.tar.gz", "umut-oyun-abc1234"], { cwd: dir });
-    const { files, skipped } = readGitHubTarball(fs.readFileSync(archive), LIMITS);
+    const { files, skipped } = await readGitHubTarball(fs.readFileSync(archive), LIMITS);
     const paths = files.map((f) => f.path).sort();
     assert.ok(paths.includes("README.md"));
     assert.ok(paths.some((p) => p.endsWith("dosya-adi-da-uzun-olsun-diye-uzatilmis-bir-isim.gd") && p.length > 100));
     assert.ok(!paths.some((p) => p.startsWith("umut-oyun")));
     if (hasLink) assert.ok(skipped.includes("baglanti"));
-    assert.throws(() => readGitHubTarball(fs.readFileSync(archive), { ...LIMITS, maxTotalBytes: 10 }), /büyük/);
+    await assert.rejects(readGitHubTarball(fs.readFileSync(archive), { ...LIMITS, maxTotalBytes: 10 }), /toplamı/);
+    // Kesik arşiv anlaşılır hata verir
+    await assert.rejects(readGitHubTarball(fs.readFileSync(archive).subarray(0, 60), LIMITS), UserError);
   } finally {
     rmrf(dir);
   }
 });
+
+test("ZIP: 16 MB üstü dosya belleğe kopyalanmadan (store) paketlenir ve doğru açılır", async () => {
+  const big = new Uint8Array(17 * 1024 * 1024);
+  for (let i = 0; i < big.length; i += 4096) big[i] = i % 251;
+  const zip = await zipBytes([file("muzik/tema.wav", big), file("a.txt", "küçük metin ".repeat(20))]);
+  const out = await readZip(zip, { ...LIMITS, maxFileBytes: 20 * 1024 * 1024, maxTotalBytes: 40 * 1024 * 1024 });
+  const wav = out.find((f) => f.path === "muzik/tema.wav");
+  assert.equal(wav.data.length, big.length);
+  assert.ok(Buffer.from(big).equals(wav.data));
+});
+

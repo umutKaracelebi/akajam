@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * assets/fonts/*-LatinTR.ttf dosyalarını lib/fonts.generated.mjs içine base64 olarak gömer.
+ * assets/fonts/*-LatinTR.ttf dosyalarını lib/fonts.generated.mjs, PDF logosunu lib/brand.generated.mjs
+ * içine base64 olarak gömer.
  * Böylece Netlify paketlemesinde font dosyası yolu sorunu yaşanmaz.
  *
  * Fontlar Noto Sans'tan (SIL Open Font License 1.1, assets/fonts/NotoSans-OFL.txt) Latin + Türkçe
@@ -25,3 +26,12 @@ export const NOTO_SANS_BOLD = "${bold.toString("base64")}";
 `;
 fs.writeFileSync("lib/fonts.generated.mjs", out);
 console.log(`lib/fonts.generated.mjs yazıldı (${(out.length / 1024).toFixed(0)} KB)`);
+
+// PDF başlığındaki Akajam logosu (assets/brand/akajam-wordmark-pdf.png, 600 px, palet PNG)
+const logo = fs.readFileSync("assets/brand/akajam-wordmark-pdf.png");
+const brand = `// OTOMATİK ÜRETİLDİ — elle düzenleme. Üretmek için: npm run build:fonts
+// Akajam logosu (PDF başlığı için küçültülmüş)
+export const AKAJAM_LOGO_PNG = "${logo.toString("base64")}";
+`;
+fs.writeFileSync("lib/brand.generated.mjs", brand);
+console.log(`lib/brand.generated.mjs yazıldı (${(brand.length / 1024).toFixed(0)} KB)`);
