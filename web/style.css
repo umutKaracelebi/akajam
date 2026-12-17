@@ -1,4 +1,4 @@
-/* Hallmark · genre: playful · macrostructure: Workbench (form + yapışkan canlı önizleme) · theme: custom (Akajam piksel)
+/* Hallmark · genre: playful · macrostructure: tek sütun form (ortalanmış) · theme: custom (Akajam piksel)
  * tone: piksel oyun jamı, sakin ve net · anchor hue: 247 (mavi) · nav: logo + geri sayım · footer: Ft2 tek satır
  * Tüm renk/yazı/boşluk değerleri tokens.css'ten gelir.
  */
@@ -67,7 +67,7 @@ a:hover {
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-sm) var(--space-lg);
-  width: min(1120px, 100% - 2 * var(--space-md));
+  width: min(46rem, 100% - 2 * var(--space-md));
   margin: 0 auto;
   padding: var(--space-md) 0 var(--space-sm);
 }
@@ -111,12 +111,11 @@ a:hover {
 /* ---------- sayfa ---------- */
 
 .page {
-  width: min(1120px, 100% - 2 * var(--space-md));
+  width: min(46rem, 100% - 2 * var(--space-md));
   margin: 0 auto;
 }
 
 .intro {
-  max-width: 40rem;
   padding: var(--space-lg) 0 var(--space-md);
 }
 
@@ -169,17 +168,13 @@ h1 {
   color: var(--color-ink);
 }
 
-/* ---------- çalışma masası: form + önizleme ---------- */
+/* ---------- form ---------- */
 
 .bench {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 19rem;
-  column-gap: var(--space-2xl);
-  align-items: start;
+  display: block;
 }
 
 .group {
-  grid-column: 1;
   min-width: 0;
   margin: 0;
   padding: var(--space-lg) 0 var(--space-xl);
@@ -482,118 +477,6 @@ textarea[aria-invalid="true"] {
   color: var(--color-danger);
 }
 
-/* ---------- önizleme: repoya gidecek ---------- */
-
-.manifest {
-  grid-column: 2;
-  grid-row: 1 / span 3;
-  align-self: stretch;
-  padding-top: var(--space-lg);
-}
-
-.manifest-card {
-  position: sticky;
-  top: var(--space-md);
-  padding: var(--space-md);
-  background: var(--color-field);
-  /* piksel çerçeve: kenarlar dolu, köşeler boş */
-  box-shadow:
-    0 calc(-1 * var(--px)) 0 0 var(--color-pixel),
-    0 var(--px) 0 0 var(--color-pixel),
-    calc(-1 * var(--px)) 0 0 0 var(--color-pixel),
-    var(--px) 0 0 0 var(--color-pixel);
-}
-
-.manifest-title {
-  margin: 0 0 var(--space-xs);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--text-md);
-  color: var(--color-ink);
-}
-
-.tree {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.75;
-  color: var(--color-ink);
-}
-
-.tree-line {
-  display: flex;
-  gap: var(--space-2xs);
-  white-space: pre;
-  min-width: 0;
-}
-
-.tree-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tree-muted {
-  color: var(--color-ink-3);
-}
-
-.tree-meta {
-  margin-left: auto;
-  padding-left: var(--space-2xs);
-  color: var(--color-accent);
-  white-space: nowrap;
-}
-
-.manifest-repo {
-  margin: var(--space-sm) 0 0;
-  padding-top: var(--space-sm);
-  border-top: 2px dotted var(--color-rule-strong);
-  font-size: var(--text-sm);
-  color: var(--color-ink-2);
-}
-
-.manifest-repo .mono {
-  color: var(--color-ink);
-}
-
-.checklist {
-  display: grid;
-  gap: var(--space-2xs);
-  margin: var(--space-sm) 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-}
-
-.checklist li {
-  display: grid;
-  grid-template-columns: 0.875rem minmax(0, 1fr) auto;
-  gap: var(--space-2xs);
-  align-items: center;
-  color: var(--color-ink-2);
-}
-
-.checklist .box {
-  width: 0.875rem;
-  height: 0.875rem;
-  border: 2px solid var(--color-pixel);
-  background: var(--color-field);
-}
-
-.checklist li.is-done {
-  color: var(--color-ink);
-}
-
-.checklist li.is-done .box {
-  background: var(--color-go);
-  border-color: var(--color-go-ink);
-}
-
-.checklist .count {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-3);
-}
-
 /* ---------- onay ---------- */
 
 .check {
@@ -700,7 +583,6 @@ textarea[aria-invalid="true"] {
 /* ---------- gönderim durumu ---------- */
 
 .run {
-  max-width: 44rem;
   margin: var(--space-lg) 0 var(--space-xl);
   padding: var(--space-lg);
   background: var(--color-field);
@@ -834,7 +716,7 @@ textarea[aria-invalid="true"] {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2xs) var(--space-md);
-  width: min(1120px, 100% - 2 * var(--space-md));
+  width: min(46rem, 100% - 2 * var(--space-md));
   margin: var(--space-xl) auto 0;
   padding: var(--space-md) 0 var(--space-xl);
   background: repeating-linear-gradient(90deg, var(--color-rule-strong) 0 6px, transparent 6px 12px) top left / 100% 3px no-repeat;
@@ -848,22 +730,6 @@ textarea[aria-invalid="true"] {
 }
 
 /* ---------- dar ekranlar ---------- */
-
-@media (max-width: 920px) {
-  .bench {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .manifest {
-    grid-column: 1;
-    grid-row: auto;
-    padding: var(--space-xs) var(--px) var(--space-lg);
-  }
-
-  .manifest-card {
-    position: static;
-  }
-}
 
 @media (max-width: 640px) {
   .top {
