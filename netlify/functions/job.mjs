@@ -1,6 +1,6 @@
-import { createContext } from "../../lib/context.mjs";
+import { netlifyHandler } from "../../lib/context.mjs";
 import { handleJob } from "../../lib/handlers.mjs";
 
-export default async (req, context) => handleJob(req, await createContext(req, context));
+export default netlifyHandler(handleJob);
 
 export const config = { path: "/api/job", method: ["GET"] };
