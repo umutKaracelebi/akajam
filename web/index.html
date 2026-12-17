@@ -35,8 +35,8 @@
       <div class="intro">
         <h1>Oyununu teslim et</h1>
         <p class="lede">
-          Formu doldur, projeni GitHub linkiyle ya da klasör seçerek gönder. Teslimin, Akajam’ın herkese açık
-          GitHub reposunda takımının klasörüne tek seferde yazılır.
+          Takım bilgilerini doldur, oyununu GitHub linkiyle ya da proje klasörünü seçerek yükle.
+          Gönderdiklerin Akajam’ın herkese açık GitHub reposunda saklanır.
         </p>
       </div>
 
@@ -54,27 +54,25 @@
           <div class="pair">
             <label class="field">
               <span class="label">Oyun adı</span>
-              <input name="gameTitle" maxlength="80" autocomplete="off" required placeholder="Kaçak Kedi" />
+              <input name="gameTitle" maxlength="80" autocomplete="off" required />
               <span class="error" data-error-for="gameTitle"></span>
             </label>
             <label class="field">
               <span class="label">Takım adı</span>
-              <input name="teamName" maxlength="60" autocomplete="off" required placeholder="Piksel Korsanları" />
-              <span class="hint">Klasör adı: <code id="slug-preview">submissions/takim/</code></span>
+              <input name="teamName" maxlength="60" autocomplete="off" required />
               <span class="error" data-error-for="teamName"></span>
             </label>
           </div>
 
           <label class="field">
             <span class="label">Ekip üyeleri</span>
-            <textarea name="members" rows="3" maxlength="900" required placeholder="Ada — kod&#10;Deniz — çizim&#10;Kerem — müzik"></textarea>
-            <span class="hint">Her satıra bir kişi: ad ve görev. E-posta ya da telefon yazma, bu form herkese açık olur.</span>
+            <textarea name="members" rows="3" maxlength="900" required></textarea>
             <span class="error" data-error-for="members"></span>
           </label>
 
           <label class="field">
             <span class="label">Kısa oyun açıklaması</span>
-            <textarea name="description" rows="3" maxlength="1200" required placeholder="Kayıp balıklara ulaşmaya çalışan bir kedi. Zemin kayıyor, üç bölüm var…"></textarea>
+            <textarea name="description" rows="3" maxlength="1200" required></textarea>
             <span class="error" data-error-for="description"></span>
           </label>
 
@@ -186,7 +184,7 @@
           <label class="check">
             <input type="checkbox" name="publishConsent" />
             <span>
-              Kodumuzun, proje dosyalarımızın ve bu takım formunun (<code id="dest-preview">takim-formu.pdf</code> dahil) Akajam GitHub
+              Kodumuzun, proje dosyalarımızın ve bu takım formunun Akajam GitHub
               reposunda yer almasını ve herkese açık olabileceğini kabul ediyoruz.
             </span>
           </label>
@@ -237,7 +235,7 @@
 
     <footer class="foot">
       <span id="foot-name">Akajam 2026</span>
-      <a id="foot-repo" href="https://github.com/umutKaracelebi/akajam">Teslimler GitHub’da</a>
+      <a id="foot-repo" href="https://github.com/umutKaracelebi/akajam/tree/main/submissions">Teslim edilen oyunlar</a>
       <a href="https://github.com/umutKaracelebi/akajam/blob/main/teslim-rehberi.md">Teslim rehberi</a>
     </footer>
   </body>

@@ -7,7 +7,6 @@ import {
   findEngineRoots,
   formatBytes,
   isIgnoredPath,
-  slugify,
   validateSubmission,
 } from "./shared/rules.js";
 import { buildZip, chunkHashes } from "./shared/zip.js";
@@ -123,11 +122,6 @@ function showErrors(errors) {
     first.scrollIntoView({ behavior: "smooth", block: "center" });
     if (first.focus) first.focus({ preventScroll: true });
   }
-}
-
-function updateSlugPreview() {
-  const slug = slugify(form.elements.teamName.value);
-  $("slug-preview").textContent = `submissions/${slug}/`;
 }
 
 function setMethod(method) {
@@ -513,7 +507,7 @@ function startClock(closeAt) {
 function applyConfig(config) {
   state.config = config;
   $("foot-name").textContent = config.jamName;
-  $("foot-repo").href = config.repoUrl;
+  $("foot-repo").href = `${config.repoUrl}/tree/main/submissions`;
   $("access-code-field").hidden = !config.accessCodeRequired;
   if (!config.ready) {
     $("setup-notice").hidden = false;
@@ -527,10 +521,8 @@ async function init() {
   if (!("webkitdirectory" in input)) $("folder-unsupported").hidden = false;
 
   restoreDraft();
-  updateSlugPreview();
 
   form.addEventListener("input", (event) => {
-    if (event.target.name === "teamName") updateSlugPreview();
     if (event.target.name) {
       const slot = form.querySelector(`[data-error-for="${event.target.name}"]`);
       if (slot) slot.textContent = "";
