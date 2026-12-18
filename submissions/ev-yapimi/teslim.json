@@ -1,0 +1,31 @@
+{
+  "jam": "Akajam 2026",
+  "slug": "ev-yapimi",
+  "oyunAdi": "Treasure",
+  "takimAdi": "ev yapımı",
+  "ekip": [
+    "Ece Çelik",
+    "Ayşegül Demirer",
+    "Elif Asya Kurt"
+  ],
+  "aciklama": "Oyun, canavarları yenerek hazineye ulaşmayı hedefleyen Caramel'i konu alıyor. Caramel canavarlarla savaşırken bizse ona bu macerada yardımcı oluyoruz. Oyun, farklı temalara ve her temaya özgü farklı canavarlara sahip.",
+  "kontroller": "WASD: hareket\nBoşluk (space) : shoot\nMouse ile ateş edeceğimiz yeri/yönü ayarlayabiliyoruz\nClick: konuşmaları ilerletiyor ve oyun sonundaki sandığı açıyoruz.",
+  "araclar": "Scratch",
+  "oynanabilirSurum": "https://scratch.mit.edu/projects/1452814474",
+  "githubRepo": null,
+  "githubCommit": null,
+  "ekNotlar": "space basınca shoot spam atabiliyor. düzeltmeye çalıştık ancak o zaman oyun buga giriyor. o yüzden spam atmayı serbest yaptık.",
+  "teslimYontemi": "klasor",
+  "onaylar": {
+    "jamSuresinceYapildi": true,
+    "repodaYayinOnayi": true
+  },
+  "dosyalar": {
+    "adet": 12,
+    "toplamBayt": 25148041,
+    "klasor": "proje/"
+  },
+  "atlananDosyalar": [],
+  "teslimZamani": "2026-12-18T17:48:48.238Z",
+  "isNo": "mknJiEv_1nuTI0-YfeKUbA"
+}
