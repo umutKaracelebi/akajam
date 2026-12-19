@@ -1,0 +1,30 @@
+{
+  "jam": "Akajam 2026",
+  "slug": "anil-works",
+  "oyunAdi": "Dig Up The Hatchet",
+  "takimAdi": "Anıl Works",
+  "ekip": [
+    "Ali Eren BAYAR",
+    "Anıl Berk BAYGIN"
+  ],
+  "aciklama": "Tabutundaki hazineyi korumaya çalışan bir mumyayı oynadığınız survival/rogue-like oyun.",
+  "kontroller": "AD / Sağ ok Sol ok: Hareket\nBoşluk / W / Yukarı ok: Zıplama\n1/2/3/4/5: Silahlar arası geçiş",
+  "araclar": "Godot 4.3, Affinity, FL Studio 2024",
+  "oynanabilirSurum": "https://binaryguy01.itch.io/dig-up-the-hatchet",
+  "githubRepo": null,
+  "githubCommit": null,
+  "ekNotlar": "AI yok, sıfır. Sadece Windowsta çalıştırdım.",
+  "teslimYontemi": "klasor",
+  "onaylar": {
+    "jamSuresinceYapildi": true,
+    "repodaYayinOnayi": true
+  },
+  "dosyalar": {
+    "adet": 2,
+    "toplamBayt": 98016400,
+    "klasor": "proje/"
+  },
+  "atlananDosyalar": [],
+  "teslimZamani": "2026-12-19T02:36:00.063Z",
+  "isNo": "O4U_kUMui_PISq4fqhUe4A"
+}
