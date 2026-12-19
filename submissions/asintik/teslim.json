@@ -1,0 +1,29 @@
+{
+  "jam": "Akajam 2026",
+  "slug": "asintik",
+  "oyunAdi": "Renk Yağmuru",
+  "takimAdi": "Asintik",
+  "ekip": [
+    "Nefin Nisa Atik"
+  ],
+  "aciklama": "Bir parkur oyunudur.",
+  "kontroller": "Oyun içinde kurallar kısmında yazmaktadır.",
+  "araclar": "Scratch , itch.io",
+  "oynanabilirSurum": "https://asintik.itch.io/renk-yamuru",
+  "githubRepo": null,
+  "githubCommit": null,
+  "ekNotlar": "Oyun hala geliştirme aşamasında olup, oyuna yeni parkurlar eklenecektir.",
+  "teslimYontemi": "klasor",
+  "onaylar": {
+    "jamSuresinceYapildi": true,
+    "repodaYayinOnayi": true
+  },
+  "dosyalar": {
+    "adet": 1,
+    "toplamBayt": 1794866,
+    "klasor": "proje/"
+  },
+  "atlananDosyalar": [],
+  "teslimZamani": "2026-12-19T08:54:29.057Z",
+  "isNo": "Rz5TCF97Cv_gKcCJ3nvJOg"
+}
