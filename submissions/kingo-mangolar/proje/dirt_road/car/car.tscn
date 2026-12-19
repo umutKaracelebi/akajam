@@ -1,0 +1,72 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://car/car_body.glb" id="1_body"]
+[ext_resource type="PackedScene" path="res://car/wheel.glb" id="2_wheel"]
+[ext_resource type="Script" path="res://car/car.gd" id="3_script"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_car"]
+size = Vector3(1.76, 0.6, 4.1)
+
+[node name="Car" type="VehicleBody3D"]
+mass = 900.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.25, 0)
+script = ExtResource("3_script")
+
+[node name="Model" parent="." instance=ExtResource("1_body")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+shape = SubResource("BoxShape3D_car")
+
+[node name="WheelFL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 0.34, -1.3)
+use_as_traction = false
+use_as_steering = true
+wheel_radius = 0.34
+wheel_rest_length = 0.1
+wheel_friction_slip = 3.0
+suspension_travel = 0.25
+suspension_stiffness = 40.0
+suspension_max_force = 8000.0
+
+[node name="Mesh" parent="WheelFL" instance=ExtResource("2_wheel")]
+
+[node name="WheelFR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84, 0.34, -1.3)
+use_as_traction = false
+use_as_steering = true
+wheel_radius = 0.34
+wheel_rest_length = 0.1
+wheel_friction_slip = 3.0
+suspension_travel = 0.25
+suspension_stiffness = 40.0
+suspension_max_force = 8000.0
+
+[node name="Mesh" parent="WheelFR" instance=ExtResource("2_wheel")]
+
+[node name="WheelRL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 0.34, 1.3)
+use_as_traction = true
+use_as_steering = false
+wheel_radius = 0.34
+wheel_rest_length = 0.1
+wheel_friction_slip = 3.0
+suspension_travel = 0.25
+suspension_stiffness = 40.0
+suspension_max_force = 8000.0
+
+[node name="Mesh" parent="WheelRL" instance=ExtResource("2_wheel")]
+
+[node name="WheelRR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84, 0.34, 1.3)
+use_as_traction = true
+use_as_steering = false
+wheel_radius = 0.34
+wheel_rest_length = 0.1
+wheel_friction_slip = 3.0
+suspension_travel = 0.25
+suspension_stiffness = 40.0
+suspension_max_force = 8000.0
+
+[node name="Mesh" parent="WheelRR" instance=ExtResource("2_wheel")]

@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dheed7kbec0xo"]
+
+[ext_resource type="Script" uid="uid://fw27ybe3hm5t" path="res://Scripts/note_paper.gd" id="1_note"]
+
+[node name="Note" type="StaticBody3D" unique_id=1584337293]
+script = ExtResource("1_note")
+note_text = "fwadawd"

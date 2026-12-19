@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://dw8p44gjex41o"]
+
+[ext_resource type="Shader" uid="uid://cuvx08lmxkffb" path="res://Shaders/analog_horror.gdshader" id="1_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_analog"]
+shader = ExtResource("1_shader")
+shader_parameter/pixel_size = 2.0
+shader_parameter/color_levels = 31
+shader_parameter/grain_strength = 0.0249999994412
+shader_parameter/grain_speed = 30.0
+shader_parameter/vignette_strength = 0.2999999932944
+shader_parameter/scanline_strength = 0.06999999843536
+shader_parameter/chromatic_aberration = 0.10000000149012
+
+[node name="AnalogFilter" type="CanvasLayer" unique_id=202566915]
+layer = 6
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=695486272]
+process_priority = 5
+z_index = 13
+material = SubResource("ShaderMaterial_analog")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/camera_hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dot"]
+bg_color = Color(1, 0.1, 0.1, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="CameraHUD" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopLeft" type="HBoxContainer" parent="Root"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 28.0
+offset_right = 240.0
+offset_bottom = 78.0
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="RecDot" type="Panel" parent="Root/TopLeft"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dot")
+
+[node name="RecLabel" type="Label" parent="Root/TopLeft"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 38
+text = "REC"
+
+[node name="TimeLabel" type="Label" parent="Root"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 78.0
+offset_right = 260.0
+offset_bottom = 118.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 30
+text = "00:00:00"
+
+[node name="PercentLabel" type="Label" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -240.0
+offset_top = 26.0
+offset_right = -125.0
+offset_bottom = 66.0
+grow_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 30
+text = "100%"
+horizontal_alignment = 2
+
+[node name="Battery" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -115.0
+offset_top = 32.0
+offset_right = -40.0
+offset_bottom = 60.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Body" type="ColorRect" parent="Root/Battery"]
+layout_mode = 0
+offset_right = 60.0
+offset_bottom = 28.0
+mouse_filter = 2
+
+[node name="Inner" type="ColorRect" parent="Root/Battery"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 57.0
+offset_bottom = 25.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Seg1" type="ColorRect" parent="Root/Battery"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 17.0
+offset_bottom = 22.0
+mouse_filter = 2
+
+[node name="Seg2" type="ColorRect" parent="Root/Battery"]
+layout_mode = 0
+offset_left = 19.0
+offset_top = 6.0
+offset_right = 30.0
+offset_bottom = 22.0
+mouse_filter = 2
+
+[node name="Seg3" type="ColorRect" parent="Root/Battery"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 6.0
+offset_right = 43.0
+offset_bottom = 22.0
+mouse_filter = 2
+
+[node name="Seg4" type="ColorRect" parent="Root/Battery"]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 6.0
+offset_right = 56.0
+offset_bottom = 22.0
+mouse_filter = 2
+
+[node name="Tip" type="ColorRect" parent="Root/Battery"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 8.0
+offset_right = 65.0
+offset_bottom = 20.0
+mouse_filter = 2

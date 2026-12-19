@@ -1,0 +1,97 @@
+[gd_scene format=3 uid="uid://vue245ub6cle"]
+
+[ext_resource type="Texture2D" uid="uid://swcni2ful2ad" path="res://Assets/Environment/Background.png" id="1_5wsvm"]
+[ext_resource type="Script" uid="uid://b1ssomiyijlup" path="res://Scripts/main_menu.gd" id="2_menu"]
+[ext_resource type="FontFile" uid="uid://d2s8mfi14sgut" path="res://Scenes/Effects/PressStart2P-Regular.ttf" id="3_o14dv"]
+[ext_resource type="AudioStream" uid="uid://cgjv3dm06pi5v" path="res://Scenes/Levels/lubbey_hazine_ana_menu.mp3" id="4_xg7my"]
+
+[node name="MainMenu" type="Control" unique_id=1507987924]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_menu")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1894999998]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+texture = ExtResource("1_5wsvm")
+stretch_mode = 6
+
+[node name="DarkOverlay" type="ColorRect" parent="." unique_id=956210135]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = -3.0
+offset_right = 2.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.11764706)
+
+[node name="MenuCenter" type="CenterContainer" parent="." unique_id=25898723]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.48
+anchor_bottom = 1.0
+offset_left = 1.0
+offset_top = -1.0
+offset_right = 1.0
+offset_bottom = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Menu" type="VBoxContainer" parent="MenuCenter" unique_id=1763441010]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="MenuCenter/Menu" unique_id=1386637496]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_o14dv")
+theme_override_font_sizes/font_size = 64
+text = "LÜBBEY"
+
+[node name="Subtitle" type="Label" parent="MenuCenter/Menu" unique_id=447931924]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_o14dv")
+theme_override_font_sizes/font_size = 30
+text = "SON HAZİNE"
+
+[node name="NewGameButton" type="Button" parent="MenuCenter/Menu" unique_id=284899440]
+custom_minimum_size = Vector2(280, 55)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_o14dv")
+theme_override_font_sizes/font_size = 24
+text = "YENİ OYUN"
+
+[node name="SettingsButton" type="Button" parent="MenuCenter/Menu" unique_id=1286827045]
+custom_minimum_size = Vector2(280, 55)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_o14dv")
+theme_override_font_sizes/font_size = 20
+text = "AYARLAR"
+
+[node name="ExitButton" type="Button" parent="MenuCenter/Menu" unique_id=911652269]
+custom_minimum_size = Vector2(280, 55)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_o14dv")
+theme_override_font_sizes/font_size = 20
+text = "ÇIKIŞ"
+
+[node name="MenuMusic" type="AudioStreamPlayer2D" parent="." unique_id=922023104]
+stream = ExtResource("4_xg7my")
+autoplay = true
+parameters/looping = true
+
+[connection signal="pressed" from="MenuCenter/Menu/NewGameButton" to="." method="_on_new_game_button_pressed"]
+[connection signal="pressed" from="MenuCenter/Menu/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="MenuCenter/Menu/ExitButton" to="." method="_on_exit_button_pressed"]

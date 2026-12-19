@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://vem5y45ugay1"]
+
+[ext_resource type="PackedScene" uid="uid://bkp7vq7v6tl2n" path="res://Scenes/Levels/map.tscn" id="3_eauqa"]
+[ext_resource type="PackedScene" uid="uid://8cke6cvtr8tg" path="res://Scenes/UI/fener_hud.tscn" id="4_k3ug0"]
+[ext_resource type="PackedScene" uid="uid://dcf47b76ogykl" path="res://Scenes/3D/cross_hair.tscn" id="5_nxdlj"]
+[ext_resource type="PackedScene" uid="uid://cx67cim4b35fa" path="res://Scenes/Characters/Player3D.tscn" id="11_2yiqi"]
+[ext_resource type="PackedScene" uid="uid://dw8p44gjex41o" path="res://Scenes/Effects/AnalogFilter.tscn" id="11_p48qt"]
+[ext_resource type="AudioStream" uid="uid://rdga2tiki3ks" path="res://Assets/Audio/dark_forest_ambience.mp3" id="12_music"]
+[ext_resource type="Script" uid="uid://cny3h25kmt3us" path="res://Scripts/background_music.gd" id="13_musicgd"]
+[ext_resource type="PackedScene" uid="uid://drdt7xpgiobs2" path="res://Scenes/Levels/PauseMenu.tscn" id="14_pause"]
+
+[sub_resource type="Environment" id="Environment_game"]
+background_mode = 1
+background_color = Color(0.02, 0.025, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.33, 0.45, 1)
+ambient_light_energy = 0.6
+fog_enabled = true
+fog_light_color = Color(0.03, 0.04, 0.06, 1)
+fog_density = 0.04
+
+[node name="Game3D" type="Node3D" unique_id=1584795887]
+
+[node name="CrossHair" parent="." unique_id=1147517336 instance=ExtResource("5_nxdlj")]
+layer = 12
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1785303797]
+environment = SubResource("Environment_game")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1324794980]
+transform = Transform3D(1, 0, 0, 0, 0.7071068, 0.7071068, 0, -0.7071068, 0.7071068, -5.9367332, 17.680344, 21.824638)
+light_energy = 0.0
+shadow_enabled = true
+
+[node name="AnalogFilter" parent="." unique_id=202566915 instance=ExtResource("11_p48qt")]
+
+[node name="Player3D" parent="." unique_id=1266925106 instance=ExtResource("11_2yiqi")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -28.2, 0.1, 0.05)
+
+[node name="Map" parent="." unique_id=429894847 instance=ExtResource("3_eauqa")]
+
+[node name="FenerHud" parent="." unique_id=760640046 instance=ExtResource("4_k3ug0")]
+
+[node name="PauseMenu" parent="." unique_id=1068083687 instance=ExtResource("14_pause")]
+
+[node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=2107768732]
+process_mode = 3
+stream = ExtResource("12_music")
+bus = &"Music"
+script = ExtResource("13_musicgd")

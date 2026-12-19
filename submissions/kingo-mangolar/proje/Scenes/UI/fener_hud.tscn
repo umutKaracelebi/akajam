@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://8cke6cvtr8tg"]
+
+[ext_resource type="Script" uid="uid://cxa1gxphw3ftu" path="res://fener_ikon.gd" id="1_1j8yd"]
+
+[node name="FenerHud" type="CanvasLayer" unique_id=760640046]
+
+[node name="FenerIkon" type="Control" parent="." unique_id=955491285]
+layout_mode = 3
+anchor_left = 0.026
+anchor_top = 0.875
+anchor_right = 0.134
+anchor_bottom = 1.085
+offset_left = 8.055992
+offset_top = -0.0079956055
+offset_right = 8.055992
+offset_bottom = -0.0079956055
+grow_vertical = 0
+scale = Vector2(0.7, 0.7)
+script = ExtResource("1_1j8yd")

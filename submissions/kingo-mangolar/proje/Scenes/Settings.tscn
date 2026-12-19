@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://dxkifh3t21jbh"]
+
+[ext_resource type="Script" uid="uid://bnk2if1k8tmj1" path="res://Scenes/settings.gd" id="1_4hxq3"]
+
+[node name="Control" type="Control" unique_id=1270443771]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+offset_top = 96.0
+offset_right = -8.0
+offset_bottom = 96.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_4hxq3")
+
+[node name="Panel" type="Panel" parent="." unique_id=41840412]
+layout_mode = 0
+offset_left = 11.0
+offset_top = -94.00001
+offset_right = 1218.149
+offset_bottom = 591.64545
+scale = Vector2(0.9534862, 0.9363439)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel" unique_id=216269313]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -178.35324
+offset_bottom = 254.18008
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AYARLAR" type="Label" parent="Panel/VBoxContainer" unique_id=1355192800]
+layout_mode = 2
+text = "AYARLAR"
+
+[node name="GENEL SES" type="Label" parent="Panel/VBoxContainer" unique_id=503938456]
+layout_mode = 2
+text = "GENEL SES"
+
+[node name="MasterSlider" type="HSlider" parent="Panel/VBoxContainer" unique_id=1532704908]
+layout_mode = 2
+
+[node name="MÜZİK SESİ" type="Label" parent="Panel/VBoxContainer" unique_id=1917770836]
+layout_mode = 2
+text = "MÜZİK SESİ"
+
+[node name="MusicSlider" type="HSlider" parent="Panel/VBoxContainer" unique_id=904087359]
+layout_mode = 2
+
+[node name="TAM EKRAN" type="CheckButton" parent="Panel/VBoxContainer" unique_id=288186458]
+layout_mode = 2
+text = "TAM EKRAN"
+
+[node name="GERİ DÖN" type="Button" parent="Panel/VBoxContainer" unique_id=2111012251]
+layout_mode = 2
+text = "GERİ DÖN"
+
+[connection signal="value_changed" from="Panel/VBoxContainer/MasterSlider" to="." method="_on_master_slider_value_changed"]
+[connection signal="value_changed" from="Panel/VBoxContainer/MusicSlider" to="." method="_on_music_slider_value_changed"]
+[connection signal="toggled" from="Panel/VBoxContainer/TAM EKRAN" to="." method="_on_fullscreen_button_toggled"]
+[connection signal="pressed" from="Panel/VBoxContainer/GERİ DÖN" to="." method="_on_back_button_pressed"]

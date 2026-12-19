@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://drdt7xpgiobs2"]
+
+[ext_resource type="Script" uid="uid://craj468blneq5" path="res://Scenes/Levels/pause_menu.gd" id="1_kuani"]
+
+[node name="PauseMenu" type="CanvasLayer" unique_id=392070073]
+layer = 20
+script = ExtResource("1_kuani")
+
+[node name="PauseUI" type="Control" parent="." unique_id=801633154]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="PauseUI" unique_id=1998397578]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="CenterContainer" type="CenterContainer" parent="PauseUI" unique_id=806363021]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="PauseUI/CenterContainer" unique_id=746189200]
+custom_minimum_size = Vector2(420, 380)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PauseUI/CenterContainer/PanelContainer" unique_id=1142425836]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="PauseUI/CenterContainer/PanelContainer/VBoxContainer" unique_id=1018539990]
+layout_mode = 2
+text = "OYUN DURAKLATILDI"
+
+[node name="ContinueButton" type="Button" parent="PauseUI/CenterContainer/PanelContainer/VBoxContainer" unique_id=1807870831]
+custom_minimum_size = Vector2(300, 45)
+layout_mode = 2
+size_flags_vertical = 4
+text = "DEVAM ET"
+
+[node name="SettingsButton" type="Button" parent="PauseUI/CenterContainer/PanelContainer/VBoxContainer" unique_id=1912624851]
+custom_minimum_size = Vector2(300, 45)
+layout_mode = 2
+size_flags_vertical = 4
+text = "AYARLAR"
+
+[node name="MainMenuButton" type="Button" parent="PauseUI/CenterContainer/PanelContainer/VBoxContainer" unique_id=925797678]
+custom_minimum_size = Vector2(300, 45)
+layout_mode = 2
+size_flags_vertical = 4
+text = "ANA MENÜ"
+
+[node name="QuitGameButton" type="Button" parent="PauseUI/CenterContainer/PanelContainer/VBoxContainer" unique_id=565648641]
+custom_minimum_size = Vector2(300, 45)
+layout_mode = 2
+size_flags_vertical = 4
+text = "OYUNDAN ÇIK"
+
+[connection signal="pressed" from="PauseUI/CenterContainer/PanelContainer/VBoxContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
+[connection signal="pressed" from="PauseUI/CenterContainer/PanelContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="PauseUI/CenterContainer/PanelContainer/VBoxContainer/MainMenuButton" to="." method="_on_main_menu_button_pressed"]
+[connection signal="pressed" from="PauseUI/CenterContainer/PanelContainer/VBoxContainer/QuitGameButton" to="." method="_on_quit_game_button_pressed"]

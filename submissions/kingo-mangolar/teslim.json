@@ -1,0 +1,29 @@
+{
+  "jam": "Akajam 2026",
+  "slug": "kingo-mangolar",
+  "oyunAdi": "Lübbey Son Hazine",
+  "takimAdi": "Kingo Mangolar",
+  "ekip": [
+    "İhsan Çiftçi Ali Erdur Paşa Ali Koçak Yiğit Ege Öztürk Eymen Akar"
+  ],
+  "aciklama": "Etraftaki notlara bakarak tapınaktaki hazinenin şifresini bul hazineyi al ve arabanla kaç.",
+  "kontroller": "WASD Hareket Esc ana menü F fener E etkileşime gir Godotta main3d dosyasını aç ve oynat sağ üstten.",
+  "araclar": "Godot 4.8",
+  "oynanabilirSurum": "https://qatron.itch.io/lubbey-son-hazine",
+  "githubRepo": null,
+  "githubCommit": null,
+  "ekNotlar": null,
+  "teslimYontemi": "klasor",
+  "onaylar": {
+    "jamSuresinceYapildi": true,
+    "repodaYayinOnayi": true
+  },
+  "dosyalar": {
+    "adet": 2061,
+    "toplamBayt": 381835546,
+    "klasor": "proje/"
+  },
+  "atlananDosyalar": [],
+  "teslimZamani": "2026-12-19T09:46:40.458Z",
+  "isNo": "9HsBRR7UeAs9w0_0Rx7xuQ"
+}
